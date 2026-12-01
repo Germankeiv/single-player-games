@@ -135,7 +135,10 @@ function mazeGame(area){
   area.querySelector("#mazeModeMenu").onclick=()=>{clearTimeout(nextTimer);clearTimeout(buildTimer);showModes();};
   const c=area.querySelector("#mazeCanvas"),ctx=c.getContext("2d"),status=area.querySelector("#mazeStatus"),line=area.querySelector("#scoreLine");
   const zoomInput=area.querySelector("#mazeZoom"),zoomValue=area.querySelector("#mazeZoomValue"),fullBtn=area.querySelector("#mazeFullscreenBtn"),fullWrap=area.querySelector("#mazeFullscreen");let zoom=1;
-  zoomInput.addEventListener("input",()=>{zoom=Number(zoomInput.value);zoomValue.textContent=zoom+"×";draw();});
+  function setZoom(value){zoom=Math.max(1,Math.min(100,value));zoomInput.value=String(zoom);zoomValue.textContent=zoom+"×";draw();}
+  zoomInput.addEventListener("input",()=>setZoom(Number(zoomInput.value)));
+  const zoomKey=e=>{if(mode!=="menu"&&(e.key.toLowerCase()==="z"||e.key.toLowerCase()==="c")){e.preventDefault();setZoom(zoom+(e.key.toLowerCase()==="z"?1:-1));}};
+  window.addEventListener("keydown",zoomKey);
   fullBtn.addEventListener("click",async()=>{try{if(!document.fullscreenElement){await fullWrap.requestFullscreen();fullBtn.textContent="⛶ EXIT FULLSCREEN";}else{await document.exitFullscreen();fullBtn.textContent="⛶ FULLSCREEN";}}catch(e){status.textContent="Fullscreen is unavailable in this browser.";}});
   const fullChange=()=>{fullBtn.textContent=document.fullscreenElement===fullWrap?"⛶ EXIT FULLSCREEN":"⛶ FULLSCREEN";};document.addEventListener("fullscreenchange",fullChange);
   function build(){
@@ -184,7 +187,7 @@ function mazeGame(area){
   build();raf=requestAnimationFrame(frame);
  }
  showModes();
- cleanup=()=>{alive=false;clearTimeout(nextTimer);clearTimeout(buildTimer);cancelAnimationFrame(raf);if(activeKey)window.removeEventListener("keydown",activeKey);activeKey=null;document.removeEventListener("fullscreenchange",fullChange);if(document.fullscreenElement===fullWrap)document.exitFullscreen().catch(()=>{});};
+ cleanup=()=>{alive=false;clearTimeout(nextTimer);clearTimeout(buildTimer);cancelAnimationFrame(raf);if(activeKey)window.removeEventListener("keydown",activeKey);activeKey=null;document.removeEventListener("fullscreenchange",fullChange);window.removeEventListener("keydown",zoomKey);if(document.fullscreenElement===fullWrap)document.exitFullscreen().catch(()=>{});};
 }
 function reactionGame(area){area.innerHTML='<div class="score" id="scoreLine">BEST: — · ROUNDS: 0</div><p class="instructions">Press start. Wait for the panel to turn green, then tap it as quickly as you can. Tapping early restarts the round.</p><button class="reactionPad" id="reactionPad">START ROUND</button><div class="status" id="reactionStatus">Your best time is tracked during this visit.</div>';const pad=area.querySelector("#reactionPad"),line=area.querySelector("#scoreLine"),status=area.querySelector("#reactionStatus");let state="idle",start=0,best=null,rounds=0,timer=null,alive=true;function arm(){clearTimeout(timer);state="waiting";pad.className="reactionPad";pad.textContent="WAIT FOR GREEN...";status.textContent="Don't tap yet.";timer=setTimeout(()=>{if(!alive)return;state="ready";start=performance.now();pad.classList.add("ready");pad.textContent="TAP NOW!";status.textContent="GO!";},1300+Math.random()*2600);}pad.onclick=()=>{if(!alive)return;if(state==="idle"){arm();return;}if(state==="waiting"){clearTimeout(timer);state="idle";pad.className="reactionPad early";pad.textContent="TOO SOON — TRY AGAIN";status.textContent="Wait for green next time.";return;}if(state==="ready"){const ms=Math.round(performance.now()-start);rounds++;best=best===null?ms:Math.min(best,ms);line.textContent="LAST: "+ms+" ms · BEST: "+best+" ms · ROUNDS: "+rounds;status.textContent=ms<220?"Lightning fast!":ms<300?"Great reaction!":"Good run — try to beat it.";state="idle";pad.className="reactionPad";pad.textContent="NEXT ROUND";}};cleanup=()=>{alive=false;clearTimeout(timer);};}
 </script></body></html>
