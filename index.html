@@ -33,18 +33,18 @@ button,a{font:inherit}button{cursor:pointer;color:inherit}.shell{position:relati
 <button class="game g7" data-game="reaction"><span class="num">07 / REACT</span><div class="art"><span>⏱️</span></div><h2>Reaction Rush</h2><p>Wait for the signal, then tap as fast as possible. False starts count, so stay sharp.</p><span class="play">PLAY NOW →</span></button>
 <button class="game g8" data-game="meteor"><span class="num">08 / ENDURE</span><div class="art"><span>☄️</span></div><h2>Meteor Survival</h2><p>Steer your hover craft through a meteor field. Survive longer as the storm intensifies.</p><span class="play">PLAY NOW →</span></button>
 </main></section>
-<section id="gameView"><div class="gameHead"><h2 id="gameTitle">Game</h2><button class="secondary" id="backLobby">← ALL GAMES</button></div><div class="board"><div id="playArea"></div></div><div class="actions"><button class="primary" id="restartGame">↻ RESTART</button><button class="secondary" id="backLobby2">BACK TO ARCADE</button></div></section>
+<section id="gameView"><div class="gameHead"><h2 id="gameTitle">Game</h2><button class="secondary" id="backLobby" type="button">⌂ HOME / ALL GAMES</button></div><div class="board"><div id="playArea"></div></div><div class="actions"><button class="primary" id="restartGame">↻ RESTART</button><button class="secondary" id="backLobby2" type="button">⌂ RETURN HOME</button></div></section>
 <footer class="footer">© 2026 SOLO ARCADE · MADE FOR ONE-PLAYER FUN<br><a href="#" id="soloTermsOpen2">TERMS OF SERVICE & COPYRIGHT</a> · <a href="party-sets.html">VIEW PARTY GAME SETS</a> · <a href="mailto:germankeiv@gmail.com">SUPPORT: germankeiv@gmail.com</a></footer>
 </div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const titles={balloon:"🎈 Balloon Guardian",dodge:"⚡ Dodge Zone",target:"🎯 Target Rush",memory:"🧠 Memory Match",tower:"🏙️ Tower Builder",maze:"🌀 Maze Escape",reaction:"⏱️ Reaction Rush",meteor:"☄️ Meteor Survival"};
-let current="",cleanup=()=>{},restart=()=>{};
-function openGame(id){current=id;$("lobby").classList.add("hide");$("gameView").classList.add("show");$("gameTitle").textContent=titles[id];startGame(id);window.scrollTo({top:0,behavior:"smooth"});}
-function closeGame(){cleanup();cleanup=()=>{};$("gameView").classList.remove("show");$("lobby").classList.remove("hide");window.scrollTo({top:0,behavior:"smooth"});}
+let current="",cleanup=()=>{},restart=()=>{};window.__soloCurrentGame="";
+function openGame(id){current=id;window.__soloCurrentGame=id;$("lobby").classList.add("hide");$("gameView").classList.add("show");$("gameTitle").textContent=titles[id];startGame(id);window.scrollTo({top:0,behavior:"smooth"});}
+function closeGame(){try{cleanup()}catch(e){console.warn("Game cleanup issue:",e)}finally{cleanup=()=>{};current="";window.__soloCurrentGame="";$("playArea").innerHTML="";$("gameView").classList.remove("show");$("lobby").classList.remove("hide");window.scrollTo({top:0,behavior:"smooth"})}}
 function startGame(id){cleanup();cleanup=()=>{};restart=()=>startGame(id);const area=$("playArea");area.innerHTML="";({balloon:balloonGame,dodge:()=>survivalGame(area,false),target:targetGame,memory:memoryGame,tower:towerGame,maze:mazeGame,reaction:reactionGame,meteor:()=>survivalGame(area,true)})[id]?.(area);}
-$("backLobby").onclick=closeGame;$("backLobby2").onclick=closeGame;$("restartGame").onclick=()=>restart();document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>openGame(b.dataset.game)));
+$("backLobby").onclick=closeGame;$("backLobby2").onclick=closeGame;document.addEventListener("click",e=>{if(e.target.closest("#backLobby,#backLobby2")){e.preventDefault();closeGame()}},true);$("restartGame").onclick=()=>restart();document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>openGame(b.dataset.game)));
 function scene(c,ctx){const w=c.width,h=c.height;const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#1a3153");g.addColorStop(.58,"#101d38");g.addColorStop(1,"#080f20");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.save();ctx.strokeStyle="#70d9ec25";ctx.lineWidth=1;for(let i=0;i<13;i++){const y=230+i*i*1.75;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}for(let i=-12;i<=12;i++){ctx.beginPath();ctx.moveTo(w/2+i*22,210);ctx.lineTo(w/2+i*90,h);ctx.stroke();}ctx.restore();ctx.fillStyle="#ffffff";for(let i=0;i<45;i++){const x=(i*173)%w,y=(i*79)%190;ctx.globalAlpha=.2+(i%4)*.12;ctx.fillRect(x,y,2,2);}ctx.globalAlpha=1;}
 function canvas(area){const c=document.createElement("canvas");c.width=900;c.height=500;c.className="canvas";c.setAttribute("role","img");c.setAttribute("aria-label","Game playfield");area.append(c);return{c,ctx:c.getContext("2d")};}
 function rounded(ctx,x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
@@ -215,52 +215,87 @@ function mazeGame(area){
  cleanup=()=>{alive=false;clearTimeout(nextTimer);clearTimeout(buildTimer);cancelAnimationFrame(raf);if(activeKey)window.removeEventListener("keydown",activeKey);activeKey=null;document.removeEventListener("fullscreenchange",fullChange);window.removeEventListener("keydown",zoomKey);if(document.fullscreenElement===fullWrap)document.exitFullscreen().catch(()=>{});};
 }
 function reactionGame(area){area.innerHTML='<div class="score" id="scoreLine">BEST: — · ROUNDS: 0</div><p class="instructions">Press start. Wait for the panel to turn green, then tap it as quickly as you can. Tapping early restarts the round.</p><button class="reactionPad" id="reactionPad">START ROUND</button><div class="status" id="reactionStatus">Your best time is tracked during this visit.</div>';const pad=area.querySelector("#reactionPad"),line=area.querySelector("#scoreLine"),status=area.querySelector("#reactionStatus");let state="idle",start=0,best=null,rounds=0,timer=null,alive=true;function arm(){clearTimeout(timer);state="waiting";pad.className="reactionPad";pad.textContent="WAIT FOR GREEN...";status.textContent="Don't tap yet.";timer=setTimeout(()=>{if(!alive)return;state="ready";start=performance.now();pad.classList.add("ready");pad.textContent="TAP NOW!";status.textContent="GO!";},1300+Math.random()*2600);}pad.onclick=()=>{if(!alive)return;if(state==="idle"){arm();return;}if(state==="waiting"){clearTimeout(timer);state="idle";pad.className="reactionPad early";pad.textContent="TOO SOON — TRY AGAIN";status.textContent="Wait for green next time.";return;}if(state==="ready"){const ms=Math.round(performance.now()-start);rounds++;best=best===null?ms:Math.min(best,ms);line.textContent="LAST: "+ms+" ms · BEST: "+best+" ms · ROUNDS: "+rounds;status.textContent=ms<220?"Lightning fast!":ms<300?"Great reaction!":"Good run — try to beat it.";state="idle";pad.className="reactionPad";pad.textContent="NEXT ROUND";}};cleanup=()=>{alive=false;clearTimeout(timer);};}
-</script><script>
-(()=>{const KEY="soloArcadeSound";let enabled=true,ac=null,last=0;try{enabled=localStorage.getItem(KEY)!=="off"}catch(e){}
-function audio(){if(!enabled)return null;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!ac)ac=new AC();if(ac.state==="suspended")ac.resume();return ac}
-function tone(freq,dur=.09,wave="sine",vol=.045,delay=0,slide=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)}
-function play(type="tap"){if(!enabled)return;const patterns={tap:[[520,.055,"sine",.025,0,90]],choice:[[440,.08,"triangle",.04,0,180],[660,.1,"sine",.03,.07,110]],next:[[440,.08,"triangle",.035,0,120],[587,.09,"triangle",.035,.08,150],[784,.14,"sine",.035,.16,170]],success:[[523,.12,"sine",.04,0,90],[659,.12,"sine",.04,.1,110],[784,.2,"triangle",.045,.2,150]],error:[[260,.15,"sawtooth",.025,0,-100],[190,.18,"sine",.025,.12,-60]],move:[[360,.045,"square",.012,0,35]],flip:[[700,.06,"sine",.025,0,-180]],build:[[330,.07,"triangle",.035,0,160],[490,.09,"triangle",.035,.06,180]],react:[[880,.06,"sine",.035,0,240]]};(patterns[type]||patterns.tap).forEach(p=>tone(...p))}
-const btn=document.createElement("button");btn.type="button";btn.textContent=enabled?"🔊 SOUND ON":"🔇 SOUND OFF";btn.setAttribute("aria-label","Toggle sound effects");btn.style.cssText="position:fixed;right:16px;bottom:16px;z-index:99990;border:1px solid #ffffff44;border-radius:13px;padding:11px 14px;background:#101a31ee;color:#fff;font:900 11px system-ui;box-shadow:0 8px 25px #0008;cursor:pointer";
-btn.onclick=()=>{enabled=!enabled;try{localStorage.setItem(KEY,enabled?"on":"off")}catch(e){}btn.textContent=enabled?"🔊 SOUND ON":"🔇 SOUND OFF";if(enabled)play("success")};document.body.append(btn);
-document.addEventListener("click",e=>{const el=e.target.closest("button,a,[role=button],canvas");if(!el||el===btn||!enabled)return;let type="tap",id=(el.id||"").toLowerCase(),txt=(el.textContent||"").toLowerCase();
-if(/next|restart|start|play|mode/.test(id+" "+txt))type="next";
-if(/choice|left|right|vote|answer|option/.test(id+" "+txt))type="choice";
-if(/reveal|result|win|complete|submit/.test(id+" "+txt))type="success";
-if(/back|close|exit|cancel/.test(id+" "+txt))type="flip";
-if(el.tagName==="CANVAS")type="move";
-if(el.classList.contains("choice")||el.classList.contains("card")||el.classList.contains("memory-card"))type="choice";
-play(type)},true);
-document.addEventListener("keydown",e=>{if(!enabled||e.repeat)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","w","a","s","d","z","c","Enter"].includes(e.key)){const now=performance.now();if(now-last>65){play("move");last=now}}},true);
-window.addEventListener("game:sound",e=>play(e.detail||"tap"));
-})();
 </script>
-<div id="soloTermsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="soloTermsTitle" style="display:none;position:fixed;inset:0;z-index:99995;background:#050713ed;align-items:center;justify-content:center;padding:18px"><div style="width:min(650px,100%);max-height:85vh;overflow:auto;padding:25px;border-radius:20px;background:#151c30;border:1px solid #ffffff30;box-shadow:0 30px 90px #000b"><h2 id="soloTermsTitle">Solo Arcade — Terms of Service</h2><p><strong>Last updated: December 1, 2026</strong></p><p>By using Solo Arcade, you agree to use the site respectfully and only for lawful, personal entertainment. The games are provided “as is”; uninterrupted or error-free service is not guaranteed.</p><p><strong>Independent creation.</strong> The website code, interface, game implementations, visual designs, and written content were created independently for Solo Arcade. The project is not affiliated with, sponsored by, or endorsed by third-party games, publishers, or websites. Third-party names and marks belong to their respective owners.</p><p><strong>Privacy and local play.</strong> No account is required. Gameplay and settings are handled in your browser. The site does not operate a Solo Arcade account service or send player names and scores to a game server.</p><p><strong>Copyright and original music.</strong> © 2026 Solo Arcade. Original code, site design, game content, and written materials are protected to the extent allowed by law. The background music and sound effects are original procedurally synthesized audio created for this project using browser audio technology; no third-party songs or audio recordings are included. Do not republish original project materials as your own without permission.</p><p><strong>Disclaimer and changes.</strong> You are responsible for how you use the site. To the extent permitted by law, the site is provided without warranties. These terms may be updated as the project changes; the current version is the one displayed here.</p><button id="soloTermsClose" class="btn" type="button">GOT IT</button></div></div><script>(function(){const m=document.getElementById("soloTermsModal");function open(){m.style.display="flex"}function close(){m.style.display="none"}document.getElementById("soloTermsOpen").onclick=open;document.getElementById("soloTermsOpen2").onclick=e=>{e.preventDefault();open()};document.getElementById("soloTermsClose").onclick=close;m.addEventListener("click",e=>{if(e.target===m)close()})})();</script><script>
+<div id="soloTermsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="soloTermsTitle" style="display:none;position:fixed;inset:0;z-index:99995;background:#050713ed;align-items:center;justify-content:center;padding:18px"><div style="width:min(650px,100%);max-height:85vh;overflow:auto;padding:25px;border-radius:20px;background:#151c30;border:1px solid #ffffff30;box-shadow:0 30px 90px #000b"><h2 id="soloTermsTitle">Solo Arcade — Terms of Service</h2><p><strong>Last updated: December 1, 2026</strong></p><p>By using Solo Arcade, you agree to use the site respectfully and only for lawful, personal entertainment. The games are provided “as is”; uninterrupted or error-free service is not guaranteed.</p><p><strong>Independent creation.</strong> The website code, interface, game implementations, visual designs, and written content were created independently for Solo Arcade. The project is not affiliated with, sponsored by, or endorsed by third-party games, publishers, or websites. Third-party names and marks belong to their respective owners.</p><p><strong>Privacy and local play.</strong> No account is required. Gameplay and settings are handled in your browser. The site does not operate a Solo Arcade account service or send player names and scores to a game server.</p><p><strong>Copyright and original music.</strong> © 2026 Solo Arcade. Original code, site design, game content, and written materials are protected to the extent allowed by law. The background music and sound effects are original procedurally synthesized audio created for this project using browser audio technology; no third-party songs or audio recordings are included. Do not republish original project materials as your own without permission.</p><p><strong>Disclaimer and changes.</strong> You are responsible for how you use the site. To the extent permitted by law, the site is provided without warranties. These terms may be updated as the project changes; the current version is the one displayed here.</p><button id="soloTermsClose" class="btn" type="button">GOT IT</button></div></div><script>(function(){const m=document.getElementById("soloTermsModal");function open(){m.style.display="flex"}function close(){m.style.display="none"}document.getElementById("soloTermsOpen").onclick=open;document.getElementById("soloTermsOpen2").onclick=e=>{e.preventDefault();open()};document.getElementById("soloTermsClose").onclick=close;m.addEventListener("click",e=>{if(e.target===m)close()})})();</script>
+<style id="arcadeSettingsStyles">
+#arcadeSettingsButton{position:fixed;right:16px;bottom:16px;z-index:99996;border:1px solid #ffffff55;border-radius:13px;padding:12px 15px;background:#101a31ee;color:#fff;font:900 11px system-ui;box-shadow:0 8px 25px #0008;cursor:pointer}
+#arcadeSettingsOverlay{display:none;position:fixed;inset:0;z-index:99998;background:#030612df;backdrop-filter:blur(9px);align-items:center;justify-content:center;padding:16px;color:#f5f7ff;font-family:Inter,system-ui,sans-serif}
+#arcadeSettingsOverlay.open{display:flex}
+#arcadeSettingsPanel{width:min(520px,100%);max-height:88vh;overflow:auto;border:1px solid #ffffff30;border-radius:22px;padding:22px;background:linear-gradient(145deg,#202c49,#0c1428);box-shadow:0 28px 90px #000c}
+#arcadeSettingsPanel h2{font-size:25px;margin:0 0 5px}#arcadeSettingsPanel p{color:#b6c4df;font-size:12px;line-height:1.6}
+.arc-setting{padding:14px 0;border-top:1px solid #ffffff18}.arc-setting label{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:850;margin-bottom:10px}.arc-setting select{width:100%;border:1px solid #ffffff30;border-radius:10px;background:#0b1325;color:#fff;padding:11px;font:inherit}.arc-setting input[type=range]{width:100%;accent-color:#67f1ed}.arc-setting output{color:#8cf5ff;font-variant-numeric:tabular-nums}.arc-settings-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:12px}.arc-settings-actions button{border:1px solid #ffffff30;border-radius:11px;padding:11px 16px;background:#ffffff12;color:#fff;font-weight:900;cursor:pointer}
+#arcNowPlaying{padding:10px 12px;border-radius:10px;background:#67f1ed12;color:#bdfaff;font-size:11px;font-weight:850}
+body[data-arcade-theme="light"]{background:#eaf1fb!important;color:#17233b!important}
+body[data-arcade-theme="light"]:before,body[data-arcade-theme="light"]:after{opacity:.12}
+body[data-arcade-theme="light"] .hero p,body[data-arcade-theme="light"] .instructions,body[data-arcade-theme="light"] .muted,body[data-arcade-theme="light"] .footer,body[data-arcade-theme="light"] .foot{color:#40516d!important}
+body[data-arcade-theme="light"] .top,body[data-arcade-theme="light"] .topbar{border-color:#17233b30!important}
+body[data-arcade-theme="light"] .board,body[data-arcade-theme="light"] .panel,body[data-arcade-theme="light"] .game,body[data-arcade-theme="light"] .mazeWrap{background:linear-gradient(145deg,#ffffffed,#dce7f6f5)!important;color:#17233b!important;border-color:#7087a855!important}
+body[data-arcade-theme="light"] .game p,body[data-arcade-theme="light"] .status{color:#40516d!important}
+body[data-arcade-theme="light"] .secondary,body[data-arcade-theme="light"] .btn,body[data-arcade-theme="light"] .quiet-btn{background:#ffffffd9!important;color:#17233b!important;border-color:#52698755!important}
+body[data-arcade-theme="light"] .brand,body[data-arcade-theme="light"] .gameHead h2{color:#17233b!important}
+body[data-arcade-theme="midnight"]{filter:saturate(.75)}
+body[data-arcade-theme="space"]{background:radial-gradient(ellipse at 50% 0%,#263e76,#080817 65%,#170c2c)!important}
+body[data-arcade-theme="space"]:before{opacity:.55!important}
+@media(max-width:520px){#arcadeSettingsPanel{padding:17px}#arcadeSettingsButton{right:10px;bottom:10px}}
+</style>
+<div id="arcadeSettingsOverlay" role="dialog" aria-modal="true" aria-labelledby="arcSettingsTitle">
+ <section id="arcadeSettingsPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div style="font-size:10px;letter-spacing:.22em;color:#67f1ed;font-weight:950">ARCADE CONTROL CENTER</div><h2 id="arcSettingsTitle">Settings</h2></div><div style="font-size:30px">⚙️</div></div>
+  <p>Customize your arcade. Your choices are saved on this device.</p>
+  <div class="arc-setting"><label for="arcTheme">BACKGROUND APPEARANCE</label><select id="arcTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="midnight">Midnight</option><option value="space">Deep Space</option></select></div>
+  <div class="arc-setting"><label for="arcMusicVol">BACKGROUND MUSIC <output id="arcMusicValue">45%</output></label><input id="arcMusicVol" type="range" min="0" max="100" step="1" value="45"></div>
+  <div class="arc-setting"><label for="arcSfxVol">GAME SOUND EFFECTS <output id="arcSfxValue">65%</output></label><input id="arcSfxVol" type="range" min="0" max="100" step="1" value="65"></div>
+  <div class="arc-setting"><div id="arcNowPlaying">Music will begin after your first click or keypress.</div><p style="margin-bottom:0">There are 100 lobby variations, 10 original tracks for each game, and one very rare cosmic track.</p></div>
+  <div class="arc-settings-actions"><button type="button" id="arcSettingsClose">DONE</button></div>
+ </section>
+</div>
+<script>
 (()=> {
- const KEY="soloArcadeMusic", IS_SOLO=true, IS_LOBBY=false;
- let enabled=true,ctx=null,timer=null,step=0,mode="";
- try{enabled=localStorage.getItem(KEY)!=="off"}catch(e){}
- const button=document.createElement("button");
- button.type="button";button.id="arcadeMusicToggle";button.setAttribute("aria-label","Toggle background music");
- button.style.cssText="position:fixed;left:16px;bottom:16px;z-index:99990;border:1px solid #ffffff44;border-radius:13px;padding:11px 14px;background:#101a31ee;color:#fff;font:900 11px system-ui;box-shadow:0 8px 25px #0008;cursor:pointer";
- function label(){button.textContent=enabled?"♫ MUSIC ON":"♫ MUSIC OFF"}
- function audio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!ctx)ctx=new AC();if(ctx.state==="suspended")ctx.resume();return ctx}
- const lobbyNotes=[261.63,329.63,392,493.88,392,329.63,293.66,349.23,440,523.25,440,349.23];
- const gameNotes=[392,493.88,587.33,659.25,587.33,493.88,440,587.33,698.46,784,698.46,587.33];
- function note(freq,dur,vol,wave,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.04)}
- function tick(){if(!enabled||!ctx||ctx.state!=="running")return;const notes=mode==="game"?gameNotes:lobbyNotes;const n=notes[step%notes.length];note(n,.31,.014,"sine");if(step%3===0)note(n/2,.52,.018,"triangle");if(step%4===0)note(n*1.5,.2,.006,"sine",.08);step++}
- function stop(){if(timer){clearInterval(timer);timer=null}}
- function setMode(next){if(!enabled)return;if(next===mode&&timer)return;mode=next;step=0;stop();if(audio())timer=setInterval(tick,360);tick()}
- function currentMode(){if(IS_SOLO){const v=document.getElementById("gameView");return v&&v.classList.contains("show")?"game":"lobby"}return IS_LOBBY?"lobby":"game"}
- function refresh(){if(!enabled){stop();return}setMode(currentMode())}
- button.onclick=()=>{enabled=!enabled;try{localStorage.setItem(KEY,enabled?"on":"off")}catch(e){}label();if(enabled){mode="";refresh()}else stop()};
- label();document.body.append(button);
- const unlock=()=>{if(enabled){audio();refresh()}};
- document.addEventListener("pointerdown",unlock,{passive:true});
- document.addEventListener("keydown",unlock,{passive:true});
- document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else{mode="";refresh()}});
- if(IS_SOLO){const v=document.getElementById("gameView");if(v)new MutationObserver(refresh).observe(v,{attributes:true,attributeFilter:["class"]});}
- if(!IS_LOBBY&&!IS_SOLO)mode="game";
- window.addEventListener("pagehide",stop);
+ const SITE="solo", PAGE="lobby", SOLO=SITE==="solo", LOBBY=PAGE==="lobby";
+ const STORE=SITE==="solo"?"soloArcadeSettingsV3":"partyArcadeSettingsV3";
+ const defaults={theme:"dark",music:45,sfx:65};
+ let prefs={...defaults};try{prefs={...prefs,...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch(e){}
+ const $=id=>document.getElementById(id);
+ const overlay=$("arcadeSettingsOverlay"),theme=$("arcTheme"),musicSlider=$("arcMusicVol"),sfxSlider=$("arcSfxVol");
+ const musicOut=$("arcMusicValue"),sfxOut=$("arcSfxValue"),now=$("arcNowPlaying");
+ const settingsBtn=document.createElement("button");settingsBtn.id="arcadeSettingsButton";settingsBtn.type="button";settingsBtn.textContent="⚙ SETTINGS";settingsBtn.setAttribute("aria-label","Open settings");document.body.append(settingsBtn);
+ function save(){try{localStorage.setItem(STORE,JSON.stringify(prefs))}catch(e){}}
+ function applyTheme(){document.body.dataset.arcadeTheme=prefs.theme;theme.value=prefs.theme}
+ function applyVolumes(){musicSlider.value=prefs.music;sfxSlider.value=prefs.sfx;musicOut.textContent=prefs.music+"%";sfxOut.textContent=prefs.sfx+"%";if(musicBus)musicBus.gain.setTargetAtTime(prefs.music/100*.075,ctx.currentTime,.08);if(sfxBus)sfxBus.gain.setTargetAtTime(prefs.sfx/100*.11,ctx.currentTime,.05)}
+ function openSettings(){overlay.classList.add("open");theme.focus()}
+ function closeSettings(){overlay.classList.remove("open");settingsBtn.focus()}
+ settingsBtn.onclick=openSettings;$("arcSettingsClose").onclick=closeSettings;overlay.addEventListener("click",e=>{if(e.target===overlay)closeSettings()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("open"))closeSettings()});
+ theme.onchange=()=>{prefs.theme=theme.value;applyTheme();save()};
+ musicSlider.oninput=()=>{prefs.music=Number(musicSlider.value);applyVolumes();save()};
+ sfxSlider.oninput=()=>{prefs.sfx=Number(sfxSlider.value);applyVolumes();save()};
+ applyTheme();
+
+ let ctx=null,musicBus=null,sfxBus=null,master=null,unlocked=false,playing=false,timer=null,step=0,track=null,mode="",lastSfx=0;
+ function audio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!ctx){ctx=new AC();master=ctx.createGain();musicBus=ctx.createGain();sfxBus=ctx.createGain();musicBus.connect(master);sfxBus.connect(master);master.connect(ctx.destination);applyVolumes()}if(ctx.state==="suspended")ctx.resume();return ctx}
+ function seeded(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
+ const scales=[[0,2,4,7,9],[0,2,3,7,9],[0,3,5,7,10],[0,2,5,7,9]];
+ const gameNames={balloon:"Balloon Guardian",dodge:"Dodge Zone",target:"Target Rush",memory:"Memory Match",tower:"Tower Builder",maze:"Maze Escape",reaction:"Reaction Rush",meteor:"Meteor Survival",imposter:"Imposter",charades:"Charades Rush","most-likely":"Most Likely To","this-or-that":"This or That"};
+ function makeTrack(seed,label,cosmic=false){const rand=seeded(seed),scale=scales[Math.floor(rand()*scales.length)],root=cosmic?110:130+Math.floor(rand()*100),len=cosmic?48:32,notes=[];let pos=2;for(let i=0;i<len;i++){if(rand()<.13){notes.push(null);continue}if(rand()<.52)pos=Math.max(0,Math.min(4,pos+(rand()<.5?-1:1)));const octave=rand()<.17?2:1;notes.push(root*Math.pow(2,(scale[pos]+12*(octave-1))/12))}return{seed,label,cosmic,notes,root,scale,tempo:cosmic?640:240+Math.floor(rand()*115),wave:cosmic?"sine":["sine","triangle","sine","triangle"][Math.floor(rand()*4)],bass:cosmic?0.5:0.34}}
+ const lobbyTracks=Array.from({length:100},(_,i)=>makeTrack(10001+i,"Lobby Mix "+String(i+1).padStart(2,"0")));
+ const gameTrackSets={};
+ Object.keys(gameNames).forEach((id,i)=>{gameTrackSets[id]=Array.from({length:10},(_,n)=>makeTrack(50000+i*101+n*17,gameNames[id]+" · Track "+(n+1)))});
+ let rareTrack=null;
+ function pickTrack(nextMode){if(nextMode==="lobby"){if(Math.random()<.001){rareTrack=makeTrack(0x5ace2026,"EVENT HORIZON · RARE COSMIC TRACK",true);return rareTrack}rareTrack=null;return lobbyTracks[Math.floor(Math.random()*lobbyTracks.length)]}const id=SOLO?nextMode:PAGE;const set=gameTrackSets[id]||gameTrackSets.imposter;return set[Math.floor(Math.random()*set.length)]}
+ function tone(freq,dur,vol,wave,bus,delay=0,detune=0){if(!ctx||!bus||prefs.music===0&&bus===musicBus)return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);if(detune)o.detune.setValueAtTime(detune,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,vol),t+.045);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.04)}
+ function musicStep(){if(!playing||!track||!ctx||ctx.state!=="running")return;const notes=track.notes,n=notes[step%notes.length],cosmic=track.cosmic;if(n){tone(n,cosmic?.92:.24,cosmic?.22:.18,track.wave,musicBus);if(step%4===0)tone(n*2,cosmic?.7:.13,cosmic?.045:.055,"sine",musicBus,.035);if(step%8===0)tone(track.root*track.bass,cosmic?1.8:.36,.12,"triangle",musicBus,.02)}if(cosmic&&step%12===0){tone(track.root*3.01,2.4,.045,"sine",musicBus,.12,17);tone(track.root*4.02,2.8,.035,"sine",musicBus,.2,-13)}step++}
+ function stopMusic(){if(timer){clearInterval(timer);timer=null}playing=false}
+ function playMusic(nextMode,force=false){if(prefs.music===0){stopMusic();return}if(!force&&nextMode===mode&&playing)return;stopMusic();mode=nextMode;track=pickTrack(nextMode);step=0;now.textContent="NOW PLAYING · "+track.label+(track.cosmic?" · 1 IN 1,000 RARE FIND":"");if(!unlocked)return;audio();if(!ctx)return;playing=true;musicStep();timer=setInterval(musicStep,track.tempo)}
+ function currentMode(){if(SOLO){const v=$("gameView");if(v&&v.classList.contains("show"))return window.__soloCurrentGame||"balloon";return"lobby"}return LOBBY?"lobby":PAGE}
+ function unlock(){if(unlocked)return;unlocked=true;audio();playMusic(currentMode(),true)}
+ document.addEventListener("pointerdown",unlock,{once:true,passive:true});document.addEventListener("keydown",unlock,{once:true});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMusic();else if(unlocked)playMusic(currentMode(),true)});
+ if(SOLO){const v=$("gameView");if(v)new MutationObserver(()=>{if(unlocked)playMusic(currentMode())}).observe(v,{attributes:true,attributeFilter:["class"]});const original=window.openGame;if(typeof original==="function"){window.openGame=function(id){window.__soloCurrentGame=id;return original.apply(this,arguments)}}}
+ function effect(kind){if(!unlocked||prefs.sfx===0||!ctx)return;const t=ctx.currentTime,patterns={tap:[520],choice:[440,660],next:[440,587,784],success:[523,659,784],error:[260,190],move:[360],flip:[700],build:[330,490],react:[880]};const arr=patterns[kind]||patterns.tap;arr.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=kind==="error"?"triangle":"sine";o.frequency.setValueAtTime(f,t+i*.075);g.gain.setValueAtTime(.0001,t+i*.075);g.gain.exponentialRampToValueAtTime(.24,t+i*.075+.012);g.gain.exponentialRampToValueAtTime(.0001,t+i*.075+.11);o.connect(g);g.connect(sfxBus);o.start(t+i*.075);o.stop(t+i*.075+.13)})}
+ document.addEventListener("click",e=>{const el=e.target.closest("button,a,[role=button],canvas");if(!el||el===settingsBtn||el.closest("#arcadeSettingsOverlay")||el.id==="arcadeMusicToggle")return;let s="tap",v=((el.id||"")+" "+(el.textContent||"")).toLowerCase();if(/next|restart|start|play|mode/.test(v))s="next";if(/choice|left|right|vote|answer|option/.test(v))s="choice";if(/reveal|result|win|complete|submit/.test(v))s="success";if(/back|close|exit|cancel|home/.test(v))s="flip";if(el.tagName==="CANVAS")s="move";effect(s)},true);
+ document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","w","a","s","d","z","c","Enter"].includes(e.key)&&!e.repeat){const n=performance.now();if(n-lastSfx>70){effect("move");lastSfx=n}}},true);
+ window.addEventListener("game:sound",e=>effect(e.detail||"tap"));
+ window.addEventListener("pagehide",stopMusic);
+ if(LOBBY){now.textContent="100 ORIGINAL LOBBY TRACK VARIATIONS · SHUFFLE ENABLED"}else now.textContent="10 ORIGINAL TRACKS FOR "+(gameNames[PAGE]||"THIS GAME");
 })();
 </script>
 </body></html>
