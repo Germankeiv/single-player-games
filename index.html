@@ -266,7 +266,7 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
  function closeSettings(){overlay.classList.remove("open");settingsBtn.focus()}
  settingsBtn.onclick=openSettings;$("arcSettingsClose").onclick=closeSettings;overlay.addEventListener("click",e=>{if(e.target===overlay)closeSettings()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("open"))closeSettings()});
  theme.onchange=()=>{prefs.theme=theme.value;applyTheme();save()};
- musicSlider.oninput=()=>{prefs.music=Number(musicSlider.value);applyVolumes();save()};
+ musicSlider.oninput=()=>{prefs.music=Number(musicSlider.value);applyVolumes();save();if(prefs.music===0)stopMusic();else if(unlocked&&!playing)playMusic(currentMode(),true)};
  sfxSlider.oninput=()=>{prefs.sfx=Number(sfxSlider.value);applyVolumes();save()};
  applyTheme();
 
