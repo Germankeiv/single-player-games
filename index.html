@@ -126,7 +126,7 @@ function mazeGame(area){
  function build(){
   const isMega=level>NORMAL_LAST;
   n=isMega?MEGA_SIZE:Math.min(129,19+(level-1)*2);
-  portal.x=n-3;portal.y=n-3;
+  portal.x=isMega?n-3:n-2;portal.y=isMega?n-3:n-2;
   status.textContent=isMega?"Generating MEGA MAP "+(level-NORMAL_LAST)+" of 10 (1038×1038)...":"Building your maze...";
   line.textContent=(isMega?"MEGA MAP "+(level-NORMAL_LAST)+" / 10":"MAZE "+String(level).padStart(2,"0"))+" · SIZE: "+n+"×"+n;
   setTimeout(()=>{
