@@ -21,7 +21,7 @@ button,a{font:inherit}button{cursor:pointer;color:inherit}.shell{position:relati
 </style>
 </head>
 <body><div class="shell">
-<header class="top"><div class="brand">✦ SOLO ARCADE<small>3D GAME ZONE · EIGHT CHALLENGES</small></div><nav class="nav"><a class="btn" href="party-sets.html">PARTY GAME SETS ↗</a><a class="btn" href="https://germankeiv.github.io/imposter-party-edittion/">PARTY ARCADE ↗</a></nav></header>
+<header class="top"><div class="brand">✦ SOLO ARCADE<small>3D GAME ZONE · EIGHT CHALLENGES</small></div><nav class="nav"><a class="btn" href="party-sets.html">PARTY GAME SETS ↗</a><a class="btn" href="https://germankeiv.github.io/imposter-party-edittion/">PARTY ARCADE ↗</a><button class="btn" id="soloTermsOpen" type="button">TERMS & COPYRIGHT</button></nav></header>
 <section id="lobby"><div class="hero"><div class="eyebrow">BUILT TO PLAY · NOT JUST TO LOOK AT</div><h1>SOLO<br>ARCADE.</h1><p>Eight redesigned arcade challenges with smoother controls, fair levels, polished 3D-inspired scenes, and real win conditions. Pick a game and beat your best.</p></div>
 <main class="grid">
 <button class="game g1" data-game="balloon"><span class="num">01 / PROTECT</span><div class="art"><span>🎈</span></div><h2>Balloon Guardian</h2><p>Move your energy shield to catch incoming sparks before they reach your balloon. Survive the full round.</p><span class="play">PLAY NOW →</span></button>
@@ -34,7 +34,7 @@ button,a{font:inherit}button{cursor:pointer;color:inherit}.shell{position:relati
 <button class="game g8" data-game="meteor"><span class="num">08 / ENDURE</span><div class="art"><span>☄️</span></div><h2>Meteor Survival</h2><p>Steer your hover craft through a meteor field. Survive longer as the storm intensifies.</p><span class="play">PLAY NOW →</span></button>
 </main></section>
 <section id="gameView"><div class="gameHead"><h2 id="gameTitle">Game</h2><button class="secondary" id="backLobby">← ALL GAMES</button></div><div class="board"><div id="playArea"></div></div><div class="actions"><button class="primary" id="restartGame">↻ RESTART</button><button class="secondary" id="backLobby2">BACK TO ARCADE</button></div></section>
-<footer class="footer">© 2026 SOLO ARCADE · MADE FOR ONE-PLAYER FUN<br><a href="party-sets.html">VIEW PARTY GAME SETS</a> · <a href="mailto:germankeiv@gmail.com">SUPPORT: germankeiv@gmail.com</a></footer>
+<footer class="footer">© 2026 SOLO ARCADE · MADE FOR ONE-PLAYER FUN<br><a href="#" id="soloTermsOpen2">TERMS OF SERVICE & COPYRIGHT</a> · <a href="party-sets.html">VIEW PARTY GAME SETS</a> · <a href="mailto:germankeiv@gmail.com">SUPPORT: germankeiv@gmail.com</a></footer>
 </div>
 <script>
 "use strict";
@@ -232,6 +232,35 @@ if(el.classList.contains("choice")||el.classList.contains("card")||el.classList.
 play(type)},true);
 document.addEventListener("keydown",e=>{if(!enabled||e.repeat)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","w","a","s","d","z","c","Enter"].includes(e.key)){const now=performance.now();if(now-last>65){play("move");last=now}}},true);
 window.addEventListener("game:sound",e=>play(e.detail||"tap"));
+})();
+</script>
+<div id="soloTermsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="soloTermsTitle" style="display:none;position:fixed;inset:0;z-index:99995;background:#050713ed;align-items:center;justify-content:center;padding:18px"><div style="width:min(650px,100%);max-height:85vh;overflow:auto;padding:25px;border-radius:20px;background:#151c30;border:1px solid #ffffff30;box-shadow:0 30px 90px #000b"><h2 id="soloTermsTitle">Solo Arcade — Terms of Service</h2><p><strong>Last updated: December 1, 2026</strong></p><p>By using Solo Arcade, you agree to use the site respectfully and only for lawful, personal entertainment. The games are provided “as is”; uninterrupted or error-free service is not guaranteed.</p><p><strong>Independent creation.</strong> The website code, interface, game implementations, visual designs, and written content were created independently for Solo Arcade. The project is not affiliated with, sponsored by, or endorsed by third-party games, publishers, or websites. Third-party names and marks belong to their respective owners.</p><p><strong>Privacy and local play.</strong> No account is required. Gameplay and settings are handled in your browser. The site does not operate a Solo Arcade account service or send player names and scores to a game server.</p><p><strong>Copyright and original music.</strong> © 2026 Solo Arcade. Original code, site design, game content, and written materials are protected to the extent allowed by law. The background music and sound effects are original procedurally synthesized audio created for this project using browser audio technology; no third-party songs or audio recordings are included. Do not republish original project materials as your own without permission.</p><p><strong>Disclaimer and changes.</strong> You are responsible for how you use the site. To the extent permitted by law, the site is provided without warranties. These terms may be updated as the project changes; the current version is the one displayed here.</p><button id="soloTermsClose" class="btn" type="button">GOT IT</button></div></div><script>(function(){const m=document.getElementById("soloTermsModal");function open(){m.style.display="flex"}function close(){m.style.display="none"}document.getElementById("soloTermsOpen").onclick=open;document.getElementById("soloTermsOpen2").onclick=e=>{e.preventDefault();open()};document.getElementById("soloTermsClose").onclick=close;m.addEventListener("click",e=>{if(e.target===m)close()})})();</script><script>
+(()=> {
+ const KEY="soloArcadeMusic", IS_SOLO=true, IS_LOBBY=false;
+ let enabled=true,ctx=null,timer=null,step=0,mode="";
+ try{enabled=localStorage.getItem(KEY)!=="off"}catch(e){}
+ const button=document.createElement("button");
+ button.type="button";button.id="arcadeMusicToggle";button.setAttribute("aria-label","Toggle background music");
+ button.style.cssText="position:fixed;left:16px;bottom:16px;z-index:99990;border:1px solid #ffffff44;border-radius:13px;padding:11px 14px;background:#101a31ee;color:#fff;font:900 11px system-ui;box-shadow:0 8px 25px #0008;cursor:pointer";
+ function label(){button.textContent=enabled?"♫ MUSIC ON":"♫ MUSIC OFF"}
+ function audio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!ctx)ctx=new AC();if(ctx.state==="suspended")ctx.resume();return ctx}
+ const lobbyNotes=[261.63,329.63,392,493.88,392,329.63,293.66,349.23,440,523.25,440,349.23];
+ const gameNotes=[392,493.88,587.33,659.25,587.33,493.88,440,587.33,698.46,784,698.46,587.33];
+ function note(freq,dur,vol,wave,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.04)}
+ function tick(){if(!enabled||!ctx||ctx.state!=="running")return;const notes=mode==="game"?gameNotes:lobbyNotes;const n=notes[step%notes.length];note(n,.31,.014,"sine");if(step%3===0)note(n/2,.52,.018,"triangle");if(step%4===0)note(n*1.5,.2,.006,"sine",.08);step++}
+ function stop(){if(timer){clearInterval(timer);timer=null}}
+ function setMode(next){if(!enabled)return;if(next===mode&&timer)return;mode=next;step=0;stop();if(audio())timer=setInterval(tick,360);tick()}
+ function currentMode(){if(IS_SOLO){const v=document.getElementById("gameView");return v&&v.classList.contains("show")?"game":"lobby"}return IS_LOBBY?"lobby":"game"}
+ function refresh(){if(!enabled){stop();return}setMode(currentMode())}
+ button.onclick=()=>{enabled=!enabled;try{localStorage.setItem(KEY,enabled?"on":"off")}catch(e){}label();if(enabled){mode="";refresh()}else stop()};
+ label();document.body.append(button);
+ const unlock=()=>{if(enabled){audio();refresh()}};
+ document.addEventListener("pointerdown",unlock,{passive:true});
+ document.addEventListener("keydown",unlock,{passive:true});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else{mode="";refresh()}});
+ if(IS_SOLO){const v=document.getElementById("gameView");if(v)new MutationObserver(refresh).observe(v,{attributes:true,attributeFilter:["class"]});}
+ if(!IS_LOBBY&&!IS_SOLO)mode="game";
+ window.addEventListener("pagehide",stop);
 })();
 </script>
 </body></html>
