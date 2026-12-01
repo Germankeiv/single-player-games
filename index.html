@@ -159,11 +159,36 @@ function mazeGame(area){
    },30);
   }
   function draw(t=performance.now()){
-   if(!mazeLayer||!map)return;const cell=c.width/n;ctx.clearRect(0,0,c.width,c.height);
-   const pp=Math.min(1,(t-playerMoveAt)/115),px=(playerFrom.x+(playerTo.x-playerFrom.x)*pp+.5)*cell,py=(playerFrom.y+(playerTo.y-playerFrom.y)*pp+.5)*cell;
-   const cam=zoom<=1?0:(zoom-1)/zoom,ox=(c.width/2-px*zoom)*cam,oy=(c.height/2-py*zoom)*cam;ctx.save();ctx.setTransform(zoom,0,0,zoom,ox,oy);ctx.drawImage(mazeLayer,0,0);
-   const ex=(portal.x+.5)*cell,ey=(portal.y+.5)*cell;ctx.save();ctx.shadowColor="#ffd66b";ctx.shadowBlur=Math.max(3,cell*2.3);ctx.fillStyle="#ffcf5b";ctx.beginPath();ctx.arc(ex,ey,Math.max(1.5,cell*.38),0,Math.PI*2);ctx.fill();ctx.restore();
-   ctx.save();ctx.shadowColor="#5dfff0";ctx.shadowBlur=Math.max(5,cell*2);ctx.fillStyle="#aafff4";ctx.beginPath();ctx.arc(px,py,Math.max(2,cell*.34),0,Math.PI*2);ctx.fill();ctx.restore();ctx.restore();
+   if(!map)return;
+   const cell=c.width/n,screenCell=cell*zoom;
+   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);
+   ctx.fillStyle="#071426";ctx.fillRect(0,0,c.width,c.height);
+   const pp=Math.min(1,(t-playerMoveAt)/115);
+   const playerX=playerFrom.x+(playerTo.x-playerFrom.x)*pp;
+   const playerY=playerFrom.y+(playerTo.y-playerFrom.y)*pp;
+   const centerX=zoom===1?n/2:playerX+.5,centerY=zoom===1?n/2:playerY+.5;
+   const left=Math.max(0,Math.floor(centerX-c.width/(2*screenCell))-1);
+   const right=Math.min(n-1,Math.ceil(centerX+c.width/(2*screenCell))+1);
+   const top=Math.max(0,Math.floor(centerY-c.height/(2*screenCell))-1);
+   const bottom=Math.min(n-1,Math.ceil(centerY+c.height/(2*screenCell))+1);
+   for(let gy=top;gy<=bottom;gy++){
+    const sy=(gy-centerY)*screenCell+c.height/2;
+    for(let gx=left;gx<=right;gx++){
+     const sx=(gx-centerX)*screenCell+c.width/2;
+     if(map[gy*n+gx]){
+      ctx.fillStyle="#416b8d";ctx.fillRect(Math.floor(sx),Math.floor(sy),Math.ceil(screenCell)+1,Math.ceil(screenCell)+1);
+      if(screenCell>5){ctx.fillStyle="#638eae";ctx.fillRect(Math.floor(sx),Math.floor(sy),Math.ceil(screenCell)+1,Math.max(1,screenCell*.055));}
+     }else{
+      ctx.fillStyle=((gx+gy)&1)?"#0b2037":"#0d2942";ctx.fillRect(Math.floor(sx),Math.floor(sy),Math.ceil(screenCell)+1,Math.ceil(screenCell)+1);
+     }
+    }
+   }
+   const ex=(portal.x+.5-centerX)*screenCell+c.width/2,ey=(portal.y+.5-centerY)*screenCell+c.height/2;
+   if(ex>-screenCell&&ey>-screenCell&&ex<c.width+screenCell&&ey<c.height+screenCell){
+    ctx.save();ctx.shadowColor="#ffd66b";ctx.shadowBlur=Math.min(24,Math.max(4,screenCell*.28));ctx.fillStyle="#ffcf5b";ctx.beginPath();ctx.arc(ex,ey,Math.max(2,screenCell*.36),0,Math.PI*2);ctx.fill();ctx.restore();
+   }
+   const px=(playerX+.5-centerX)*screenCell+c.width/2,py=(playerY+.5-centerY)*screenCell+c.height/2;
+   ctx.save();ctx.shadowColor="#5dfff0";ctx.shadowBlur=Math.min(26,Math.max(5,screenCell*.3));ctx.fillStyle="#aafff4";ctx.beginPath();ctx.arc(px,py,Math.max(2.5,screenCell*.42),0,Math.PI*2);ctx.fill();ctx.lineWidth=Math.max(1,screenCell*.07);ctx.strokeStyle="#ffffff";ctx.stroke();ctx.restore();
   }
   function move(dir){
    if(!alive||won||!map)return;const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!d)return;
