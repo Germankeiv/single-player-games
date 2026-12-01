@@ -1,6 +1,6 @@
 # Solo Arcade
 
-A free browser arcade with eight single-player games. No account, downloads, or backend required.
+A free browser arcade with eight single-player games, original synthesized lobby/game music, and sound effects. No account, downloads, or backend required.
 
 ## Play online
 
@@ -26,8 +26,12 @@ https://germankeiv.github.io/single-player-games/party-sets.html
 The original Party Arcade party games are at:
 https://germankeiv.github.io/imposter-party-edittion/
 
+## Terms, music, and copyright
+
+Solo Arcade's Terms of Service and copyright notice are available from the site footer and top navigation. Original background music and sound effects are procedurally synthesized for this project in the browser; no third-party songs or audio recordings are included.
+
+© 2026 Solo Arcade. Original code, design, game content, writing, and original audio are protected to the extent allowed by law.
+
 ## Support
 
 Email: germankeiv@gmail.com
-
-© 2026 Solo Arcade.
