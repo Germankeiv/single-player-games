@@ -106,32 +106,60 @@ function towerGame(area){
  const click=()=>drop(),key=e=>{if(e.code==="Space"&&playing){e.preventDefault();drop();}};c.addEventListener("pointerdown",click);window.addEventListener("keydown",key);raf=requestAnimationFrame(frame);cleanup=()=>{playing=false;cancelAnimationFrame(raf);c.removeEventListener("pointerdown",click);window.removeEventListener("keydown",key);};
 }
 function makeMaze(n){
- const grid=Array.from({length:n},()=>Array(n).fill(1)),dirs=[[0,-2],[2,0],[0,2],[-2,0]];
- const stack=[[1,1]];grid[1][1]=0;
- while(stack.length){const [x,y]=stack[stack.length-1],choices=[];
-  for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy;if(nx>0&&ny>0&&nx<n-1&&ny<n-1&&grid[ny][nx]===1)choices.push([nx,ny,dx,dy]);}
-  if(!choices.length){stack.pop();continue;}
-  const [nx,ny,dx,dy]=choices[Math.floor(Math.random()*choices.length)];grid[y+dy/2][x+dx/2]=0;grid[ny][nx]=0;stack.push([nx,ny]);
+ const grid=new Uint8Array(n*n),stack=new Int32Array(Math.ceil(n*n/4)),dirs=[[-2,0],[2,0],[0,-2],[0,2]];
+ let top=0;stack[top++]=n+1;grid[n+1]=0;
+ while(top){
+  const pos=stack[top-1],x=pos%n,y=(pos/n)|0,choices=[];
+  for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy;if(nx>0&&ny>0&&nx<n-1&&ny<n-1&&grid[ny*n+nx]===0&&false){}else if(nx>0&&ny>0&&nx<n-1&&ny<n-1&&grid[ny*n+nx]===0){}}
+  for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy;if(nx>0&&ny>0&&nx<n-1&&ny<n-1&&grid[ny*n+nx]===1)choices.push([nx,ny,dx,dy]);}
+  if(!choices.length){top--;continue;}
+  const [nx,ny,dx,dy]=choices[(Math.random()*choices.length)|0];
+  grid[(y+dy/2)*n+x+dx/2]=0;grid[ny*n+nx]=0;stack[top++]=ny*n+nx;
  }
- grid[n-2][n-2]=0;return grid;
+ return grid;
 }
 function mazeGame(area){
- let level=1,n=19,map,player,moves=0,won=false,nextTimer=null,alive=true,raf=0,playerFrom=null,playerTo=null,playerMoveAt=0,mazeLayer=null;
- area.innerHTML='<div class="score" id="scoreLine">MAZE 01 · SIZE: 19×19</div><p class="instructions">Explore the labyrinth and reach the glowing gold portal. There is no enemy chasing you — take your time and find the route. Use arrows/WASD or the direction pad. Every round grows by 2 cells, up to 129×129.</p><div class="mazeWrap"><canvas class="mazeCanvas" id="mazeCanvas" width="900" height="900" aria-label="Maze with player and exit"></canvas></div><div class="mazeControls" id="mazeControls"><button class="secondary" data-dir="up">▲</button><button class="secondary" data-dir="left">◀</button><button class="secondary" data-dir="down">▼</button><button class="secondary" data-dir="right">▶</button></div><div class="status" id="mazeStatus">Find the gold portal. No rush!</div>';
+ let level=1,n=19,map,player,moves=0,won=false,nextTimer=null,alive=true,raf=0,playerFrom=null,playerTo=null,playerMoveAt=0,mazeLayer=null,megaIndex=0;
+ const NORMAL_LAST=56,MEGA_COUNT=10,MEGA_SIZE=1038,portal={x:0,y:0};
+ area.innerHTML='<div class="score" id="scoreLine">MAZE 01 · SIZE: 19×19</div><p class="instructions">Explore the labyrinth and reach the glowing gold portal. Use arrows/WASD or the direction pad. Complete the regular maze stages to unlock 10 MEGA MAPS — each one is 1038×1038 cells.</p><div class="mazeWrap"><canvas class="mazeCanvas" id="mazeCanvas" width="900" height="900" aria-label="Maze with player and exit"></canvas></div><div class="mazeControls" id="mazeControls"><button class="secondary" data-dir="up">▲</button><button class="secondary" data-dir="left">◀</button><button class="secondary" data-dir="down">▼</button><button class="secondary" data-dir="right">▶</button></div><div class="status" id="mazeStatus">Find the gold portal. No rush!</div>';
  const c=area.querySelector("#mazeCanvas"),ctx=c.getContext("2d"),status=area.querySelector("#mazeStatus"),line=area.querySelector("#scoreLine");
- function build(){n=Math.min(129,19+(level-1)*2);map=makeMaze(n);player={x:1,y:1};moves=0;won=false;playerFrom={...player};playerTo={...player};playerMoveAt=performance.now();mazeLayer=document.createElement("canvas");mazeLayer.width=c.width;mazeLayer.height=c.height;const mctx=mazeLayer.getContext("2d"),cell=c.width/n;mctx.fillStyle="#09192b";mctx.fillRect(0,0,c.width,c.height);
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const px=x*cell,py=y*cell;if(map[y][x]){const g=mctx.createLinearGradient(px,py,px+cell,py+cell);g.addColorStop(0,"#315d7d");g.addColorStop(1,"#17334f");mctx.fillStyle=g;mctx.beginPath();mctx.roundRect(px+.35,py+.35,cell-.7,cell-.7,Math.min(3,cell*.2));mctx.fill();mctx.strokeStyle="#8bdcf526";mctx.lineWidth=Math.max(.5,cell*.025);mctx.stroke();}else{mctx.fillStyle=((x+y)%2?"#0c1e32":"#10253b");mctx.fillRect(px,py,cell,cell);}}
-  const ex=(n-2+.5)*cell,ey=(n-2+.5)*cell;mctx.save();mctx.shadowColor="#ffd66b";mctx.shadowBlur=cell*2.3;mctx.fillStyle="#ffcf5b";mctx.beginPath();mctx.arc(ex,ey,cell*.31,0,Math.PI*2);mctx.fill();mctx.strokeStyle="#fff3bf";mctx.lineWidth=Math.max(1,cell*.09);mctx.stroke();mctx.restore();
-  line.textContent="MAZE "+String(level).padStart(2,"0")+" · SIZE: "+n+"×"+n+" · MOVES: 0";status.textContent="Find the gold portal at the opposite corner.";draw(performance.now());}
- function draw(t=performance.now()){
-  const cell=c.width/n;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(mazeLayer,0,0);
-  const pp=Math.min(1,(t-playerMoveAt)/115),px=(playerFrom.x+(playerTo.x-playerFrom.x)*pp+.5)*cell,py=(playerFrom.y+(playerTo.y-playerFrom.y)*pp+.5)*cell;
-  ctx.save();ctx.shadowColor="#5dfff0";ctx.shadowBlur=Math.max(5,cell*2);const pg=ctx.createRadialGradient(px-cell*.1,py-cell*.13,Math.max(.5,cell*.04),px,py,Math.max(2,cell*.42));pg.addColorStop(0,"#fff");pg.addColorStop(.35,"#aafff4");pg.addColorStop(1,"#24b9cb");ctx.fillStyle=pg;ctx.beginPath();ctx.arc(px,py,Math.max(2,cell*.34),0,Math.PI*2);ctx.fill();ctx.restore();
+ function build(){
+  const isMega=level>NORMAL_LAST;
+  n=isMega?MEGA_SIZE:Math.min(129,19+(level-1)*2);
+  portal.x=n-3;portal.y=n-3;
+  status.textContent=isMega?"Generating MEGA MAP "+(level-NORMAL_LAST)+" of 10 (1038×1038)...":"Building your maze...";
+  line.textContent=(isMega?"MEGA MAP "+(level-NORMAL_LAST)+" / 10":"MAZE "+String(level).padStart(2,"0"))+" · SIZE: "+n+"×"+n;
+  setTimeout(()=>{
+   if(!alive)return;
+   map=makeMaze(n);player={x:1,y:1};moves=0;won=false;playerFrom={...player};playerTo={...player};playerMoveAt=performance.now();
+   mazeLayer=document.createElement("canvas");mazeLayer.width=c.width;mazeLayer.height=c.height;
+   const mctx=mazeLayer.getContext("2d"),image=mctx.createImageData(c.width,c.height),data=image.data;
+   for(let py=0;py<c.height;py++){const gy=Math.min(n-1,Math.floor(py*n/c.height));for(let px=0;px<c.width;px++){const gx=Math.min(n-1,Math.floor(px*n/c.width)),wall=map[gy*n+gx]===1,i=(py*c.width+px)*4;if(wall){data[i]=wall?44:12;data[i+1]=wall?87:30;data[i+2]=wall?119:50;}else{const shade=((gx+gy)&1)?0:5;data[i]=10+shade;data[i+1]=28+shade;data[i+2]=47+shade;}data[i+3]=255;}}
+   mctx.putImageData(image,0,0);
+   draw(performance.now());
+   line.textContent=(isMega?"MEGA MAP "+(level-NORMAL_LAST)+" / 10":"MAZE "+String(level).padStart(2,"0"))+" · SIZE: "+n+"×"+n+" · MOVES: 0";
+   status.textContent=isMega?"Mega map "+(level-NORMAL_LAST)+" of 10. Find the portal at the far end!":"Find the gold portal at the opposite corner.";
+  },20);
  }
- function move(dir){if(!alive||won)return;const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!d)return;const nx=player.x+d[0],ny=player.y+d[1];if(nx<0||ny<0||nx>=n||ny>=n||map[ny][nx])return;playerFrom={...player};player={x:nx,y:ny};playerTo={...player};playerMoveAt=performance.now();moves++;line.textContent="MAZE "+String(level).padStart(2,"0")+" · SIZE: "+n+"×"+n+" · MOVES: "+moves;if(nx===n-2&&ny===n-2){won=true;line.textContent="MAZE "+String(level).padStart(2,"0")+" CLEARED · "+moves+" MOVES";status.textContent="Portal reached! Next maze loading...";draw();nextTimer=setTimeout(()=>{if(!alive)return;level++;build();},1250);return;}draw();}
+ function draw(t=performance.now()){
+  if(!mazeLayer||!map)return;
+  const cell=c.width/n;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(mazeLayer,0,0);
+  const ex=(portal.x+.5)*cell,ey=(portal.y+.5)*cell;ctx.save();ctx.shadowColor="#ffd66b";ctx.shadowBlur=Math.max(3,cell*2.3);ctx.fillStyle="#ffcf5b";ctx.beginPath();ctx.arc(ex,ey,Math.max(1.5,cell*.38),0,Math.PI*2);ctx.fill();ctx.restore();
+  const pp=Math.min(1,(t-playerMoveAt)/115),px=(playerFrom.x+(playerTo.x-playerFrom.x)*pp+.5)*cell,py=(playerFrom.y+(playerTo.y-playerFrom.y)*pp+.5)*cell;
+  ctx.save();ctx.shadowColor="#5dfff0";ctx.shadowBlur=Math.max(5,cell*2);ctx.fillStyle="#aafff4";ctx.beginPath();ctx.arc(px,py,Math.max(2,cell*.34),0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ function move(dir){
+  if(!alive||won||!map)return;const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!d)return;
+  const nx=player.x+d[0],ny=player.y+d[1];if(nx<0||ny<0||nx>=n||ny>=n||map[ny*n+nx])return;
+  playerFrom={...player};player={x:nx,y:ny};playerTo={...player};playerMoveAt=performance.now();moves++;
+  line.textContent=(level>NORMAL_LAST?"MEGA MAP "+(level-NORMAL_LAST)+" / 10":"MAZE "+String(level).padStart(2,"0"))+" · SIZE: "+n+"×"+n+" · MOVES: "+moves;
+  if(nx===portal.x&&ny===portal.y){won=true;line.textContent=(level>NORMAL_LAST?"MEGA MAP "+(level-NORMAL_LAST)+" CLEARED":"MAZE "+String(level).padStart(2,"0")+" CLEARED")+" · "+moves+" MOVES";status.textContent=level>=NORMAL_LAST+MEGA_COUNT?"ALL 10 MEGA MAPS CLEARED — AMAZING!":"Portal reached! Next maze loading...";draw();if(level<NORMAL_LAST+MEGA_COUNT)nextTimer=setTimeout(()=>{if(!alive)return;level++;build();},1250);return;}
+  draw();
+ }
  function frame(t){if(!alive)return;draw(t);raf=requestAnimationFrame(frame);}
  const key=e=>{const d={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right"}[e.key];if(d){e.preventDefault();move(d);}};
- window.addEventListener("keydown",key);area.querySelectorAll("[data-dir]").forEach(b=>{b.addEventListener("click",()=>move(b.dataset.dir));b.addEventListener("pointerdown",e=>e.preventDefault());});build();raf=requestAnimationFrame(frame);cleanup=()=>{alive=false;clearTimeout(nextTimer);cancelAnimationFrame(raf);window.removeEventListener("keydown",key);};
+ window.addEventListener("keydown",key);area.querySelectorAll("[data-dir]").forEach(b=>{b.addEventListener("click",()=>move(b.dataset.dir));b.addEventListener("pointerdown",e=>e.preventDefault());});
+ build();raf=requestAnimationFrame(frame);cleanup=()=>{alive=false;clearTimeout(nextTimer);cancelAnimationFrame(raf);window.removeEventListener("keydown",key);};
 }
 function reactionGame(area){area.innerHTML='<div class="score" id="scoreLine">BEST: — · ROUNDS: 0</div><p class="instructions">Press start. Wait for the panel to turn green, then tap it as quickly as you can. Tapping early restarts the round.</p><button class="reactionPad" id="reactionPad">START ROUND</button><div class="status" id="reactionStatus">Your best time is tracked during this visit.</div>';const pad=area.querySelector("#reactionPad"),line=area.querySelector("#scoreLine"),status=area.querySelector("#reactionStatus");let state="idle",start=0,best=null,rounds=0,timer=null,alive=true;function arm(){clearTimeout(timer);state="waiting";pad.className="reactionPad";pad.textContent="WAIT FOR GREEN...";status.textContent="Don't tap yet.";timer=setTimeout(()=>{if(!alive)return;state="ready";start=performance.now();pad.classList.add("ready");pad.textContent="TAP NOW!";status.textContent="GO!";},1300+Math.random()*2600);}pad.onclick=()=>{if(!alive)return;if(state==="idle"){arm();return;}if(state==="waiting"){clearTimeout(timer);state="idle";pad.className="reactionPad early";pad.textContent="TOO SOON — TRY AGAIN";status.textContent="Wait for green next time.";return;}if(state==="ready"){const ms=Math.round(performance.now()-start);rounds++;best=best===null?ms:Math.min(best,ms);line.textContent="LAST: "+ms+" ms · BEST: "+best+" ms · ROUNDS: "+rounds;status.textContent=ms<220?"Lightning fast!":ms<300?"Great reaction!":"Good run — try to beat it.";state="idle";pad.className="reactionPad";pad.textContent="NEXT ROUND";}};cleanup=()=>{alive=false;clearTimeout(timer);};}
 </script></body></html>
