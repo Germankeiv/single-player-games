@@ -280,10 +280,51 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
  const gameTrackSets={};Object.keys(gameProfiles).forEach((id,i)=>{const p=gameProfiles[id];gameTrackSets[id]=Array.from({length:10},(_,n)=>makeTrack(50000+i*101+n*17,gameNames[id]+" · "+p.genre+" "+(n+1),p))});
  let rareTrack=null;
  function pickTrack(nextMode){if(nextMode==="lobby"){if(Math.random()<.001){rareTrack=makeTrack(0x5ace2026,"EVENT HORIZON · RARE COSMIC TRACK",{genre:"Deep Space Ambient",root:55,wave:"sine",tempo:690,scale:[0,1,5,7,8],beat:"ambient"},true);return rareTrack}rareTrack=null;return lobbyTracks[Math.floor(Math.random()*lobbyTracks.length)]}const set=gameTrackSets[nextMode]||gameTrackSets[PAGE]||gameTrackSets.imposter;return set[Math.floor(Math.random()*set.length)]}
- function tone(freq,dur,vol,wave,bus,delay=0,detune=0){if(!ctx||!bus)return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=wave||"sine";o.frequency.setValueAtTime(Math.max(20,freq),t);if(detune)o.detune.setValueAtTime(detune,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.025)}
- function drum(kind,when,vol=.045){if(!ctx||!musicBus)return;const t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(kind==="kick"?105:kind==="snare"?210:900,t);if(kind==="kick")o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+(kind==="hat"?.035:.14));o.connect(g);g.connect(musicBus);o.start(t);o.stop(t+.16)}
- function musicStep(){if(!playing||!track||!ctx||ctx.state!=="running")return;const n=track.notes[step%track.notes.length],b=track.beat;if(n){tone(n,track.cosmic?1.05:.19,track.cosmic?.16:.13,track.wave,musicBus);if(step%4===0)tone(n*2,track.cosmic?.8:.11,.04,"sine",musicBus,.025);if(step%8===0)tone(track.root*(track.cosmic?2:0.5),track.cosmic?2:.24,.065,b==="jazz"?"triangle":"sine",musicBus,.015)}if(b!=="ambient"){if(step%4===0)drum("kick",0,b==="soft"?.025:.06);if((b==="fast"||b==="techno"||b==="house")&&step%2===1)drum("hat",0,.025);if((b==="rock"||b==="jazz"||b==="swing"||b==="lofi")&&step%4===2)drum("snare",0,.035);if(b==="arcade"&&step%8===6)drum("hat",0,.035)}if(track.cosmic&&step%12===0){tone(track.root*3.01,2.4,.04,"sine",musicBus,.12,17);tone(track.root*4.02,2.8,.03,"sine",musicBus,.2,-13)}step++}
- function stopMusic(){if(timer){clearInterval(timer);timer=null}playing=false}
+ function voice(freq,dur,vol,kind="piano",delay=0,bus=musicBus){
+  if(!ctx||!bus)return;const t=ctx.currentTime+delay;
+  const out=ctx.createGain(),filter=ctx.createBiquadFilter();filter.type="lowpass";
+  const settings={piano:[4200,.012,.22],strings:[1800,.34,.42],bass:[750,.018,.18],guitar:[2800,.008,.16],bell:[5200,.006,.65],cosmic:[1250,.8,.9]}[kind]||[2600,.02,.2];
+  filter.frequency.setValueAtTime(settings[0],t);filter.Q.value=.65;
+  const attack=settings[1],release=Math.max(.12,dur),peak=Math.max(.0001,vol);
+  out.gain.setValueAtTime(.0001,t);out.gain.linearRampToValueAtTime(peak,t+attack);
+  if(kind==="strings"||kind==="cosmic")out.gain.setTargetAtTime(.0001,t+attack+Math.max(.15,dur*.55),release*.45);
+  else out.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  filter.connect(out);out.connect(bus);
+  const waves=kind==="strings"?["sawtooth","triangle"]:kind==="bass"?["triangle"]:kind==="bell"?["sine","sine"]:kind==="guitar"?["triangle","sine"]:["triangle","sine"];
+  waves.forEach((wave,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);if(i===1)o.detune.setValueAtTime(kind==="strings"?-7:5,t);g.gain.value=i===0?.72:.28;o.connect(g);g.connect(filter);o.start(t);o.stop(t+dur+.12)});
+}
+function percussion(kind,when,vol=.025){
+  if(!ctx||!musicBus)return;const t=ctx.currentTime+when;
+  if(kind==="kick"){const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(43,t+.22);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g);g.connect(musicBus);o.start(t);o.stop(t+.25);return}
+  const length=Math.max(1,Math.floor(ctx.sampleRate*(kind==="hat"?.055:.19))),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buffer;filter.type="highpass";filter.frequency.value=kind==="hat"?6500:1100;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+(kind==="hat"?.055:.19));src.connect(filter);filter.connect(g);g.connect(musicBus);src.start(t);
+}
+function musicStep(){
+ if(!playing||!track||!ctx||ctx.state!=="running")return;
+ const n=track.notes[step%track.notes.length],b=track.beat,unit=Math.max(.18,track.tempo/1000);
+ const progression=[0,5,7,3],root=track.root, chordRoot=root*Math.pow(2,progression[Math.floor(step/8)%4]/12);
+ if(step%8===0){
+   const chord=track.cosmic?[0,7,12,19]:[0,4,7,11];
+   chord.forEach((semi,i)=>voice(chordRoot*Math.pow(2/semi?1:1,0)*Math.pow(2,semi/12),Math.min(3.4,unit*7.4),track.cosmic?.012:.014,"strings",i*.035));
+   voice(chordRoot/2,Math.min(2.5,unit*6),track.cosmic?.018:.038,"bass");
+ }
+ if(n){
+   const melodyKind=track.cosmic?"cosmic":b==="jazz"||b==="swing"?"piano":b==="rock"||b==="funk"||b==="house"?"guitar":"piano";
+   voice(n,Math.min(track.cosmic?2.8:.72,unit*(track.cosmic?4.4:1.8)),track.cosmic?.045:.052,melodyKind,0);
+   if(step%2===0&&!track.cosmic)voice(n*2,Math.min(.38,unit*.82),.012,"bell",.025);
+ }
+ if(step%4===0&&!track.cosmic)voice(root/2,Math.min(.42,unit*2.8),.035,"bass",.02);
+ if(b!=="ambient"&&!track.cosmic){
+   if(step%4===0)percussion("kick",0,b==="soft"?.012:.024);
+   if((b==="fast"||b==="techno"||b==="house"||b==="pop")&&step%2===1)percussion("hat",0,.009);
+   if((b==="rock"||b==="jazz"||b==="swing"||b==="lofi"||b==="funk")&&step%4===2)percussion("snare",0,.012);
+   if((b==="jazz"||b==="swing")&&step%8===6)percussion("hat",0,.008);
+ }
+ if(track.cosmic&&step%12===0){voice(root*3.01,3.2,.014,"cosmic",.12);voice(root*4.02,3.6,.012,"cosmic",.22)}
+ step++;
+}
+function stopMusic(){if(timer){clearInterval(timer);timer=null}playing=false}
  function playMusic(nextMode,force=false){if(prefs.music===0){stopMusic();return}if(!force&&nextMode===mode&&playing)return;stopMusic();mode=nextMode;track=pickTrack(nextMode);step=0;now.textContent="NOW PLAYING · "+track.label+" · "+track.genre+(track.cosmic?" · 1 IN 1,000 RARE FIND":"");if(!unlocked)return;audio();if(!ctx)return;playing=true;musicStep();timer=setInterval(musicStep,track.tempo)}
  function currentMode(){if(SOLO){const v=$("gameView");if(v&&v.classList.contains("show"))return window.__soloCurrentGame||"balloon";return"lobby"}return LOBBY?"lobby":PAGE}
  function unlock(){if(unlocked)return;unlocked=true;audio();playMusic(currentMode(),true)}
