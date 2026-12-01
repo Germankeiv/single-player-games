@@ -106,11 +106,11 @@ function towerGame(area){
  const click=()=>drop(),key=e=>{if(e.code==="Space"&&playing){e.preventDefault();drop();}};c.addEventListener("pointerdown",click);window.addEventListener("keydown",key);raf=requestAnimationFrame(frame);cleanup=()=>{playing=false;cancelAnimationFrame(raf);c.removeEventListener("pointerdown",click);window.removeEventListener("keydown",key);};
 }
 function makeMaze(n){
- const grid=new Uint8Array(n*n),stack=new Int32Array(Math.ceil(n*n/4)),dirs=[[-2,0],[2,0],[0,-2],[0,2]];
+ const grid=new Uint8Array(n*n);grid.fill(1);
+ const stack=new Int32Array(Math.ceil(n*n/4)),dirs=[[-2,0],[2,0],[0,-2],[0,2]];
  let top=0;stack[top++]=n+1;grid[n+1]=0;
  while(top){
   const pos=stack[top-1],x=pos%n,y=(pos/n)|0,choices=[];
-  for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy;if(nx>0&&ny>0&&nx<n-1&&ny<n-1&&grid[ny*n+nx]===0&&false){}else if(nx>0&&ny>0&&nx<n-1&&ny<n-1&&grid[ny*n+nx]===0){}}
   for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy;if(nx>0&&ny>0&&nx<n-1&&ny<n-1&&grid[ny*n+nx]===1)choices.push([nx,ny,dx,dy]);}
   if(!choices.length){top--;continue;}
   const [nx,ny,dx,dy]=choices[(Math.random()*choices.length)|0];
