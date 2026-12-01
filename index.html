@@ -18,7 +18,18 @@ button,a{font:inherit}button{cursor:pointer;color:inherit}.shell{position:relati
 .memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:600px;margin:20px auto}.memory button{aspect-ratio:1;border:1px solid #ffffff30;border-radius:16px;background:linear-gradient(145deg,#435b86,#172747);box-shadow:0 7px 0 #090f1d,0 13px 20px #0006;font-size:clamp(22px,5vw,42px);font-weight:900;transition:transform .15s}.memory button:not(:disabled):hover{transform:translateY(-3px)}.memory button.revealed{background:linear-gradient(145deg,#e5faff,#7999bf);color:#17233e}.memory button.matched{background:linear-gradient(145deg,#3ac69e,#176c62);border-color:#a0ffe1;box-shadow:0 5px 0 #0a403c}.towerWrap{max-width:700px;margin:15px auto;border-radius:17px;overflow:hidden;background:linear-gradient(#132442,#0a1224);border:1px solid #ffffff22}.mazeWrap{max-width:560px;margin:18px auto;padding:10px;border-radius:17px;background:linear-gradient(145deg,#243c61,#0a1429);box-shadow:0 12px 28px #0008}.maze{display:grid;gap:3px;width:100%;aspect-ratio:1;background:#080f20;padding:7px;border-radius:10px}.cell{min-width:0;border-radius:3px;background:linear-gradient(145deg,#203b5d,#152a48);box-shadow:inset 0 1px 2px #ffffff15}.cell.wall{background:linear-gradient(145deg,#7188a9,#344967);box-shadow:inset 0 2px 3px #ffffff40,0 2px 0 #111c32}.cell.player{background:radial-gradient(circle at 35% 30%,#fff,#65fff0 35%,#129caa 75%);box-shadow:0 0 15px #5ce9e0}.cell.exit{background:radial-gradient(circle,#fff3bd,#ffc84b 45%,#b66a19);box-shadow:0 0 17px #ffc84b}.reactionPad{display:block;width:min(100%,650px);height:280px;margin:15px auto;border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(145deg,#3c4d70,#17233c);box-shadow:0 12px 0 #080f1d,0 25px 40px #0008;font-size:clamp(25px,5vw,48px);font-weight:1000}.reactionPad.ready{background:linear-gradient(145deg,#30d59a,#08734d)}.reactionPad.early{background:linear-gradient(145deg,#d85c78,#792b48)}
 .footer{text-align:center;padding:0 0 32px;color:#8490ad;font-size:10px;line-height:2}.footer a{color:#c1cce5;text-decoration:none;border-bottom:1px dotted #8290ad}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.hero{padding:42px 0 22px}.grid{gap:10px}.game{padding:14px;min-height:245px}.game h2{font-size:16px}.game p{font-size:10px}.top{height:auto;min-height:70px;gap:8px}.brand{font-size:11px}.nav .btn{padding:9px;font-size:9px}.memory{gap:7px}.reactionPad{height:230px}}
-.art span{display:grid;place-items:center;width:82px;height:82px;padding:8px;border:1px solid #ffffff35;border-radius:20px;background:linear-gradient(145deg,#07162955,#071629aa),url("christmas-winter.svg") center/cover;box-shadow:0 12px 25px #0008,0 0 18px #8cecff22}.g2 .art span,.g5 .art span,.g8 .art span{background-image:linear-gradient(145deg,#07162955,#071629aa),url("christmas-party.svg")}.g3 .art span,.g7 .art span{background-image:linear-gradient(145deg,#07162955,#071629aa),url("christmas-lobby.svg")}.game[data-game="maze"] .art span{width:140px;height:140px}</style>
+.art span{display:grid;place-items:center;width:82px;height:82px;padding:8px;border:1px solid #ffffff35;border-radius:20px;background:linear-gradient(145deg,#07162955,#071629aa),url("christmas-winter.svg") center/cover;box-shadow:0 12px 25px #0008,0 0 18px #8cecff22}.g2 .art span,.g5 .art span,.g8 .art span{background-image:linear-gradient(145deg,#07162955,#071629aa),url("christmas-party.svg")}.g3 .art span,.g7 .art span{background-image:linear-gradient(145deg,#07162955,#071629aa),url("christmas-lobby.svg")}.game[data-game="maze"] .art span{width:140px;height:140px}
+#arcadeSettingsButton{left:auto!important;right:16px!important;bottom:16px!important}
+@media(max-width:520px){#arcadeSettingsButton{left:auto!important;right:10px!important;bottom:10px!important}}
+#xmasMusicPopup{padding-top:12px}
+#xmasMusicPopup .xmp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+#xmasMusicPopup .xmp-kicker{margin:0}
+#xmasMusicPopup #xmpHide{width:29px;height:27px;flex:0 0 29px;font-size:15px;line-height:1}
+#xmasMusicToggle{position:fixed;top:14px;left:14px;z-index:99995;border:1px solid #b9f6ff66;border-radius:12px;padding:10px 13px;background:linear-gradient(145deg,#10233df2,#090f20f2);box-shadow:0 10px 30px #0009;color:#f4f8ff;font:900 10px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(14px)}
+#xmasMusicToggle[hidden]{display:none!important}
+#xmasMusicToggle:hover{border-color:#8cf5ff;background:#17334c}
+@media(max-width:520px){#xmasMusicToggle{top:9px;left:9px;padding:9px 11px}}
+</style>
 <style id="christmas-photo-layer">
 html,body{min-height:100%;background:#071629!important;background-image:none!important}
 body{position:relative;isolation:isolate}
@@ -276,19 +287,27 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
  const $=id=>document.getElementById(id);
  const overlay=$("arcadeSettingsOverlay"),theme=$("arcTheme"),musicSlider=$("arcMusicVol"),sfxSlider=$("arcSfxVol");
  const musicOut=$("arcMusicValue"),sfxOut=$("arcSfxValue"),now=$("arcNowPlaying");
- const settingsBtn=document.createElement("button");settingsBtn.id="arcadeSettingsButton";settingsBtn.type="button";settingsBtn.textContent="⚙ SETTINGS";settingsBtn.setAttribute("aria-label","Open settings");document.body.append(settingsBtn);
+ const settingsBtn=document.createElement("button");settingsBtn.id="arcadeSettingsButton";settingsBtn.type="button";settingsBtn.textContent="⚙ SETTINGS";settingsBtn.setAttribute("aria-label","Open settings");settingsBtn.style.setProperty("left","auto","important");settingsBtn.style.setProperty("right","16px","important");settingsBtn.style.setProperty("bottom","16px","important");document.body.append(settingsBtn);
  const musicPopup=document.createElement("aside");
  musicPopup.id="xmasMusicPopup";
  musicPopup.setAttribute("aria-label","Christmas music player");
  musicPopup.hidden=true;
- musicPopup.innerHTML='<div class="xmp-kicker">✦ CHRISTMAS RADIO · NOW PLAYING</div><div class="xmp-title" id="xmpTitle">Waiting for music…</div><div class="xmp-controls"><button type="button" id="xmpPrevious" aria-label="Previous track" title="Previous track">⏮</button><button type="button" id="xmpPause" aria-label="Pause music" title="Pause or resume">Ⅱ</button><button type="button" id="xmpNext" aria-label="Next track" title="Next track">⏭</button></div><div class="xmp-progress"><span id="xmpElapsed">0:00</span><input id="xmpProgress" type="range" min="0" max="100" step=".1" value="0" aria-label="Song progress"><span id="xmpDuration">0:00</span></div>';
+ musicPopup.innerHTML='<div class="xmp-head"><div class="xmp-kicker">✦ CHRISTMAS RADIO · NOW PLAYING</div><button type="button" id="xmpHide" aria-label="Hide music player" title="Hide music player">—</button></div><div class="xmp-title" id="xmpTitle">Waiting for music…</div><div class="xmp-controls"><button type="button" id="xmpPrevious" aria-label="Previous track" title="Previous track">⏮</button><button type="button" id="xmpPause" aria-label="Pause music" title="Pause or resume">Ⅱ</button><button type="button" id="xmpNext" aria-label="Next track" title="Next track">⏭</button></div><div class="xmp-progress"><span id="xmpElapsed">0:00</span><input id="xmpProgress" type="range" min="0" max="100" step=".1" value="0" aria-label="Song progress"><span id="xmpDuration">0:00</span></div>';
  document.body.append(musicPopup);
+ const musicToggle=document.createElement("button");
+ musicToggle.id="xmasMusicToggle";musicToggle.type="button";musicToggle.textContent="♫ NOW PLAYING";
+ musicToggle.setAttribute("aria-label","Show music player");
+ document.body.append(musicToggle);
+ let musicPopupHidden=false;
+ function setMusicPopupHidden(hidden){musicPopupHidden=hidden;musicPopup.hidden=hidden||!track||prefs.music===0;musicToggle.hidden=!hidden||!track||prefs.music===0;}
+ musicToggle.addEventListener("click",()=>setMusicPopupHidden(false));
+ musicPopup.querySelector("#xmpHide").addEventListener("click",()=>setMusicPopupHidden(true));
  const xmpTitle=musicPopup.querySelector("#xmpTitle"),xmpPause=musicPopup.querySelector("#xmpPause"),xmpProgress=musicPopup.querySelector("#xmpProgress"),xmpElapsed=musicPopup.querySelector("#xmpElapsed"),xmpDuration=musicPopup.querySelector("#xmpDuration");
  function xmpTime(value){if(!Number.isFinite(value)||value<0)return"0:00";const m=Math.floor(value/60),s=Math.floor(value%60);return m+":"+String(s).padStart(2,"0")}
  function syncMusicPopup(){
   const duration=holidayAudio&&Number.isFinite(holidayAudio.duration)?holidayAudio.duration:0;
   const current=holidayAudio&&Number.isFinite(holidayAudio.currentTime)?holidayAudio.currentTime:0;
-  musicPopup.hidden=!track||prefs.music===0;
+  musicPopup.hidden=musicPopupHidden||!track||prefs.music===0;musicToggle.hidden=!musicPopupHidden||!track||prefs.music===0;
   xmpTitle.textContent=track&&track[0]?track[0]:"Christmas music";
   xmpElapsed.textContent=xmpTime(current);xmpDuration.textContent=xmpTime(duration);
   xmpProgress.max=duration||100;xmpProgress.value=duration?Math.min(current,duration):0;
