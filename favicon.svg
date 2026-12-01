@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#153b5b"/><stop offset="1" stop-color="#11152f"/></linearGradient><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8fff5"/><stop offset="1" stop-color="#32b8d2"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" stroke="#7be9ef" stroke-width="2"/>
-<path d="M12 14h40v8H20v8h24v8H20v8h32v8H12z" fill="#315a78" opacity=".9"/>
-<path d="M20 20h24v8H28v8h16v8H28v8h16" fill="none" stroke="#8af7ef" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="20" cy="20" r="5" fill="url(#m)" stroke="#fff" stroke-width="1.5" filter="url(#glow)"/>
-<path d="M44 44l5-5 5 5-5 5z" fill="#ffd36b" stroke="#fff0b7" stroke-width="1.5" filter="url(#glow)"/>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17134b"/><stop offset=".55" stop-color="#102d55"/><stop offset="1" stop-color="#071525"/></linearGradient>
+ <linearGradient id="orb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".25" stop-color="#9dfcff"/><stop offset=".7" stop-color="#35b8ff"/><stop offset="1" stop-color="#5b4bdb"/></linearGradient>
+ <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5b0"/><stop offset="1" stop-color="#ff8a36"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="2" y="2" width="60" height="60" rx="17" fill="url(#bg)" stroke="#77eaff" stroke-width="2"/>
+<path d="M9 44 19 34l8 5 11-17 17 13" fill="none" stroke="#45d8ff" stroke-width="2" opacity=".32"/>
+<circle cx="32" cy="29" r="17" fill="#2b69b8" opacity=".3"/>
+<circle cx="32" cy="27" r="14" fill="url(#orb)" stroke="#eaffff" stroke-width="1.5" filter="url(#glow)"/>
+<path d="m35 11-12 18h8l-3 14 14-21h-9z" fill="url(#bolt)" stroke="#fff5ce" stroke-width="1" stroke-linejoin="round" filter="url(#glow)"/>
+<path d="M17 49h30" stroke="#a8f7ff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+<circle cx="18" cy="18" r="1.5" fill="#fff"/><circle cx="49" cy="13" r="1.2" fill="#fff"/><circle cx="51" cy="48" r="1.4" fill="#fff"/>
 </svg>
