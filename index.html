@@ -306,7 +306,7 @@ function musicStep(){
  const progression=[0,5,7,3],root=track.root, chordRoot=root*Math.pow(2,progression[Math.floor(step/8)%4]/12);
  if(step%8===0){
    const chord=track.cosmic?[0,7,12,19]:[0,4,7,11];
-   chord.forEach((semi,i)=>voice(chordRoot*Math.pow(2/semi?1:1,0)*Math.pow(2,semi/12),Math.min(3.4,unit*7.4),track.cosmic?.012:.014,"strings",i*.035));
+   chord.forEach((semi,i)=>voice(chordRoot*Math.pow(2,semi/12),Math.min(3.4,unit*7.4),track.cosmic?.012:.014,"strings",i*.035));
    voice(chordRoot/2,Math.min(2.5,unit*6),track.cosmic?.018:.038,"bass");
  }
  if(n){
