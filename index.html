@@ -18,7 +18,7 @@ button,a{font:inherit}button{cursor:pointer;color:inherit}.shell{position:relati
 .memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:600px;margin:20px auto}.memory button{aspect-ratio:1;border:1px solid #ffffff30;border-radius:16px;background:linear-gradient(145deg,#435b86,#172747);box-shadow:0 7px 0 #090f1d,0 13px 20px #0006;font-size:clamp(22px,5vw,42px);font-weight:900;transition:transform .15s}.memory button:not(:disabled):hover{transform:translateY(-3px)}.memory button.revealed{background:linear-gradient(145deg,#e5faff,#7999bf);color:#17233e}.memory button.matched{background:linear-gradient(145deg,#3ac69e,#176c62);border-color:#a0ffe1;box-shadow:0 5px 0 #0a403c}.towerWrap{max-width:700px;margin:15px auto;border-radius:17px;overflow:hidden;background:linear-gradient(#132442,#0a1224);border:1px solid #ffffff22}.mazeWrap{max-width:560px;margin:18px auto;padding:10px;border-radius:17px;background:linear-gradient(145deg,#243c61,#0a1429);box-shadow:0 12px 28px #0008}.maze{display:grid;gap:3px;width:100%;aspect-ratio:1;background:#080f20;padding:7px;border-radius:10px}.cell{min-width:0;border-radius:3px;background:linear-gradient(145deg,#203b5d,#152a48);box-shadow:inset 0 1px 2px #ffffff15}.cell.wall{background:linear-gradient(145deg,#7188a9,#344967);box-shadow:inset 0 2px 3px #ffffff40,0 2px 0 #111c32}.cell.player{background:radial-gradient(circle at 35% 30%,#fff,#65fff0 35%,#129caa 75%);box-shadow:0 0 15px #5ce9e0}.cell.exit{background:radial-gradient(circle,#fff3bd,#ffc84b 45%,#b66a19);box-shadow:0 0 17px #ffc84b}.reactionPad{display:block;width:min(100%,650px);height:280px;margin:15px auto;border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(145deg,#3c4d70,#17233c);box-shadow:0 12px 0 #080f1d,0 25px 40px #0008;font-size:clamp(25px,5vw,48px);font-weight:1000}.reactionPad.ready{background:linear-gradient(145deg,#30d59a,#08734d)}.reactionPad.early{background:linear-gradient(145deg,#d85c78,#792b48)}
 .footer{text-align:center;padding:0 0 32px;color:#8490ad;font-size:10px;line-height:2}.footer a{color:#c1cce5;text-decoration:none;border-bottom:1px dotted #8290ad}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.hero{padding:42px 0 22px}.grid{gap:10px}.game{padding:14px;min-height:245px}.game h2{font-size:16px}.game p{font-size:10px}.top{height:auto;min-height:70px;gap:8px}.brand{font-size:11px}.nav .btn{padding:9px;font-size:9px}.memory{gap:7px}.reactionPad{height:230px}}
-</style>
+.art span{display:grid;place-items:center;width:82px;height:82px;padding:8px;border:1px solid #ffffff35;border-radius:20px;background:linear-gradient(145deg,#07162955,#071629aa),url("christmas-winter.svg") center/cover;box-shadow:0 12px 25px #0008,0 0 18px #8cecff22}.g2 .art span,.g5 .art span,.g8 .art span{background-image:linear-gradient(145deg,#07162955,#071629aa),url("christmas-party.svg")}.g3 .art span,.g7 .art span{background-image:linear-gradient(145deg,#07162955,#071629aa),url("christmas-lobby.svg")}.game[data-game="maze"] .art span{width:140px;height:140px}</style>
 <style id="christmas-photo-layer">
 html,body{min-height:100%;background:#071629!important;background-image:none!important}
 body{position:relative;isolation:isolate}
@@ -47,7 +47,7 @@ body:before{opacity:.035!important;z-index:0!important;pointer-events:none}
 const $=id=>document.getElementById(id);
 const titles={balloon:"🎈 Balloon Guardian",dodge:"⚡ Dodge Zone",target:"🎯 Target Rush",memory:"🧠 Memory Match",tower:"🏙️ Tower Builder",maze:"🌀 Maze Escape",reaction:"⏱️ Reaction Rush",meteor:"☄️ Meteor Survival"};
 let current="",cleanup=()=>{},restart=()=>{};window.__soloCurrentGame="";
-function openGame(id){current=id;window.__soloCurrentGame=id;const holidayBG={"balloon":"christmas-winter.svg","dodge":"christmas-winter.svg","target":"christmas-winter.svg","memory":"christmas-winter.svg","tower":"christmas-winter.svg","maze":"christmas-winter.svg","reaction":"christmas-winter.svg","meteor":"christmas-winter.svg","imposter":"christmas-winter.svg","charades":"christmas-winter.svg","most":"christmas-winter.svg","this":"christmas-winter.svg"}[id];if(holidayBG)document.getElementById("christmasPhotoBackdrop").style.backgroundImage="linear-gradient(120deg,rgba(3,8,24,.22),rgba(8,10,28,.32)),url("+holidayBG+")";$("lobby").classList.add("hide");$("gameView").classList.add("show");$("gameTitle").textContent=titles[id];startGame(id);window.scrollTo({top:0,behavior:"smooth"});}
+function openGame(id){current=id;window.__soloCurrentGame=id;const holidayBG={"balloon":"christmas-winter.svg","dodge":"christmas-party.svg","target":"christmas-lobby.svg","memory":"christmas-winter.svg","tower":"christmas-party.svg","maze":"christmas-winter.svg","reaction":"christmas-lobby.svg","meteor":"christmas-party.svg","imposter":"christmas-party.svg","charades":"christmas-winter.svg","most":"christmas-lobby.svg","this":"christmas-party.svg"}[id];if(holidayBG)document.getElementById("christmasPhotoBackdrop").style.backgroundImage="linear-gradient(120deg,rgba(3,8,24,.22),rgba(8,10,28,.32)),url("+holidayBG+")";$("lobby").classList.add("hide");$("gameView").classList.add("show");$("gameTitle").textContent=titles[id];startGame(id);window.scrollTo({top:0,behavior:"smooth"});}
 function closeGame(){document.getElementById("christmasPhotoBackdrop").style.backgroundImage="linear-gradient(120deg,rgba(3,8,24,.22),rgba(8,10,28,.32)),url(christmas-lobby.svg)";try{cleanup()}catch(e){console.warn("Game cleanup issue:",e)}finally{cleanup=()=>{};current="";window.__soloCurrentGame="";$("playArea").innerHTML="";$("gameView").classList.remove("show");$("lobby").classList.remove("hide");window.scrollTo({top:0,behavior:"smooth"})}}
 function startGame(id){cleanup();cleanup=()=>{};restart=()=>startGame(id);const area=$("playArea");area.innerHTML="";({balloon:balloonGame,dodge:()=>survivalGame(area,false),target:targetGame,memory:memoryGame,tower:towerGame,maze:mazeGame,reaction:reactionGame,meteor:()=>survivalGame(area,true)})[id]?.(area);}
 $("backLobby").onclick=closeGame;$("backLobby2").onclick=closeGame;document.addEventListener("click",e=>{if(e.target.closest("#backLobby,#backLobby2")){e.preventDefault();closeGame()}},true);$("restartGame").onclick=()=>restart();document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>openGame(b.dataset.game)));
@@ -224,7 +224,7 @@ function reactionGame(area){area.innerHTML='<div class="score" id="scoreLine">BE
 </script>
 <div id="soloTermsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="soloTermsTitle" style="display:none;position:fixed;inset:0;z-index:99995;background:#050713ed;align-items:center;justify-content:center;padding:18px"><div style="width:min(650px,100%);max-height:85vh;overflow:auto;padding:25px;border-radius:20px;background:#151c30;border:1px solid #ffffff30;box-shadow:0 30px 90px #000b"><h2 id="soloTermsTitle">Solo Arcade — Terms of Service</h2><p><strong>Last updated: December 1, 2026</strong></p><p>By using Solo Arcade, you agree to use the site respectfully and only for lawful, personal entertainment. The games are provided “as is”; uninterrupted or error-free service is not guaranteed.</p><p><strong>Independent creation.</strong> The website code, interface, game implementations, visual designs, and written content were created independently for Solo Arcade. The project is not affiliated with, sponsored by, or endorsed by third-party games, publishers, or websites. Third-party names and marks belong to their respective owners.</p><p><strong>Privacy and local play.</strong> No account is required. Gameplay and settings are handled in your browser. The site does not operate a Solo Arcade account service or send player names and scores to a game server.</p><p><strong>Copyright and original music.</strong> © 2026 Solo Arcade. Original code, site design, game content, and written materials are protected to the extent allowed by law. The background music and sound effects are original procedurally synthesized audio created for this project using browser audio technology; no third-party songs or audio recordings are included. Do not republish original project materials as your own without permission.</p><p><strong>Disclaimer and changes.</strong> You are responsible for how you use the site. To the extent permitted by law, the site is provided without warranties. These terms may be updated as the project changes; the current version is the one displayed here.</p><button id="soloTermsClose" class="btn" type="button">GOT IT</button></div></div><script>(function(){const m=document.getElementById("soloTermsModal");function open(){m.style.display="flex"}function close(){m.style.display="none"}document.getElementById("soloTermsOpen").onclick=open;document.getElementById("soloTermsOpen2").onclick=e=>{e.preventDefault();open()};document.getElementById("soloTermsClose").onclick=close;m.addEventListener("click",e=>{if(e.target===m)close()})})();</script>
 <style id="arcadeSettingsStyles">
-#arcadeSettingsButton{position:fixed;left:16px;right:auto;bottom:16px;z-index:99996;border:1px solid #ffffff55;border-radius:13px;padding:12px 15px;background:#101a31ee;color:#fff;font:900 11px system-ui;box-shadow:0 8px 25px #0008;cursor:pointer}
+#arcadeSettingsButton{position:fixed;left:auto;right:16px;bottom:16px;z-index:99996;border:1px solid #ffffff55;border-radius:13px;padding:12px 15px;background:#101a31ee;color:#fff;font:900 11px system-ui;box-shadow:0 8px 25px #0008;cursor:pointer}
 #arcadeSettingsOverlay{display:none;position:fixed;inset:0;z-index:99998;background:#030612df;backdrop-filter:blur(9px);align-items:center;justify-content:center;padding:16px;color:#f5f7ff;font-family:Inter,system-ui,sans-serif}
 #arcadeSettingsOverlay.open{display:flex}
 #arcadeSettingsPanel{width:min(520px,100%);max-height:88vh;overflow:auto;border:1px solid #ffffff30;border-radius:22px;padding:22px;background:linear-gradient(145deg,#202c49,#0c1428);box-shadow:0 28px 90px #000c}
@@ -242,7 +242,19 @@ body[data-arcade-theme="light"] .brand,body[data-arcade-theme="light"] .gameHead
 body[data-arcade-theme="midnight"]{background:linear-gradient(145deg,#02040b 0%,#080f25 58%,#100b20 100%)!important}body[data-arcade-theme="midnight"]:before{opacity:.34!important}
 body[data-arcade-theme="space"]{background:radial-gradient(ellipse at 50% 0%,#263e76,#080817 65%,#170c2c)!important}
 body[data-arcade-theme="space"]:before{opacity:.55!important}
-@media(max-width:520px){#arcadeSettingsPanel{padding:17px}#arcadeSettingsButton{left:10px;right:auto;bottom:10px}}
+@media(max-width:520px){#arcadeSettingsPanel{padding:17px}#arcadeSettingsButton{left:auto;right:10px;bottom:10px}}
+
+#xmasMusicPopup{position:fixed;top:14px;left:14px;z-index:99995;width:min(340px,calc(100vw - 28px));padding:13px 14px 12px;border:1px solid #b9f6ff55;border-radius:17px;background:linear-gradient(145deg,#10233ded,#090f20ed);box-shadow:0 14px 42px #0009,0 0 22px #64e8e822;color:#f4f8ff;backdrop-filter:blur(14px);font-family:Inter,system-ui,sans-serif}
+#xmasMusicPopup[hidden]{display:none!important}
+#xmasMusicPopup .xmp-kicker{font-size:9px;font-weight:950;letter-spacing:.2em;color:#8cf5ff;margin-bottom:5px}
+#xmasMusicPopup .xmp-title{font-size:13px;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:10px}
+#xmasMusicPopup .xmp-controls{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:10px}
+#xmasMusicPopup button{height:34px;border:1px solid #ffffff2e;border-radius:11px;background:#ffffff12;color:#fff;font-size:16px;font-weight:950;cursor:pointer}
+#xmasMusicPopup button:hover{border-color:#8cf5ff;background:#67f1ed20}
+#xmasMusicPopup #xmpPause{height:38px;background:linear-gradient(110deg,#1b9b9a,#5e69d9);border:0;font-size:17px}
+#xmasMusicPopup .xmp-progress{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:7px;margin-top:8px;color:#aabbd7;font-size:9px;font-variant-numeric:tabular-nums}
+#xmasMusicPopup input{width:100%;margin:0;accent-color:#74eee8;cursor:pointer}
+@media(max-width:520px){#xmasMusicPopup{top:9px;left:9px;width:min(310px,calc(100vw - 18px));padding:11px 12px}}
 </style>
 <div id="arcadeSettingsOverlay" role="dialog" aria-modal="true" aria-labelledby="arcSettingsTitle">
  <section id="arcadeSettingsPanel">
@@ -265,6 +277,30 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
  const overlay=$("arcadeSettingsOverlay"),theme=$("arcTheme"),musicSlider=$("arcMusicVol"),sfxSlider=$("arcSfxVol");
  const musicOut=$("arcMusicValue"),sfxOut=$("arcSfxValue"),now=$("arcNowPlaying");
  const settingsBtn=document.createElement("button");settingsBtn.id="arcadeSettingsButton";settingsBtn.type="button";settingsBtn.textContent="⚙ SETTINGS";settingsBtn.setAttribute("aria-label","Open settings");document.body.append(settingsBtn);
+ const musicPopup=document.createElement("aside");
+ musicPopup.id="xmasMusicPopup";
+ musicPopup.setAttribute("aria-label","Christmas music player");
+ musicPopup.hidden=true;
+ musicPopup.innerHTML='<div class="xmp-kicker">✦ CHRISTMAS RADIO · NOW PLAYING</div><div class="xmp-title" id="xmpTitle">Waiting for music…</div><div class="xmp-controls"><button type="button" id="xmpPrevious" aria-label="Previous track" title="Previous track">⏮</button><button type="button" id="xmpPause" aria-label="Pause music" title="Pause or resume">Ⅱ</button><button type="button" id="xmpNext" aria-label="Next track" title="Next track">⏭</button></div><div class="xmp-progress"><span id="xmpElapsed">0:00</span><input id="xmpProgress" type="range" min="0" max="100" step=".1" value="0" aria-label="Song progress"><span id="xmpDuration">0:00</span></div>';
+ document.body.append(musicPopup);
+ const xmpTitle=musicPopup.querySelector("#xmpTitle"),xmpPause=musicPopup.querySelector("#xmpPause"),xmpProgress=musicPopup.querySelector("#xmpProgress"),xmpElapsed=musicPopup.querySelector("#xmpElapsed"),xmpDuration=musicPopup.querySelector("#xmpDuration");
+ function xmpTime(value){if(!Number.isFinite(value)||value<0)return"0:00";const m=Math.floor(value/60),s=Math.floor(value%60);return m+":"+String(s).padStart(2,"0")}
+ function syncMusicPopup(){
+  const duration=holidayAudio&&Number.isFinite(holidayAudio.duration)?holidayAudio.duration:0;
+  const current=holidayAudio&&Number.isFinite(holidayAudio.currentTime)?holidayAudio.currentTime:0;
+  musicPopup.hidden=!track||prefs.music===0;
+  xmpTitle.textContent=track&&track[0]?track[0]:"Christmas music";
+  xmpElapsed.textContent=xmpTime(current);xmpDuration.textContent=xmpTime(duration);
+  xmpProgress.max=duration||100;xmpProgress.value=duration?Math.min(current,duration):0;
+  xmpPause.textContent=holidayAudio&&!holidayAudio.paused?"Ⅱ":"▶";
+  xmpPause.setAttribute("aria-label",holidayAudio&&!holidayAudio.paused?"Pause music":"Resume music");
+ }
+ musicPopup.addEventListener("click",e=>e.stopPropagation());
+ musicPopup.querySelector("#xmpPrevious").addEventListener("click",()=>previousTrack());
+ musicPopup.querySelector("#xmpNext").addEventListener("click",()=>nextTrack());
+ xmpPause.addEventListener("click",()=>toggleMusicPause());
+ xmpProgress.addEventListener("input",()=>{if(holidayAudio&&Number.isFinite(holidayAudio.duration)&&holidayAudio.duration>0)holidayAudio.currentTime=Number(xmpProgress.value)});
+
  function save(){try{localStorage.setItem(STORE,JSON.stringify(prefs))}catch(e){}}
  function applyTheme(){document.body.dataset.arcadeTheme=prefs.theme;theme.value=prefs.theme}
  function applyVolumes(){musicSlider.value=prefs.music;sfxSlider.value=prefs.sfx;musicOut.textContent=prefs.music+"%";sfxOut.textContent=prefs.sfx+"%";if(holidayAudio)holidayAudio.volume=prefs.music/100;if(musicBus)musicBus.gain.setTargetAtTime(0,ctx.currentTime,.08);if(sfxBus)sfxBus.gain.setTargetAtTime(prefs.sfx/100*.11,ctx.currentTime,.05)}
@@ -349,10 +385,35 @@ const REAL_XMAS_TRACKS=[["Jingle Bells","https://sheetsound.com/media/music/jing
 const SOLO_XMAS_LOBBY=[0,1,2,3,9,10,11,4,5,6];
 const PARTY_XMAS_LOBBY=[4,5,6,7,8,10,11,0,2,9];
 const XMAS_GAME_ORDER={balloon:[0,9,1,2,3,10,11,4,5,6,7,8],dodge:[7,6,2,0,5,9,1,10,11,3,4,8],target:[0,2,7,9,5,1,6,8,10,11,3,4],memory:[3,10,11,8,4,5,1,2,6,7,9,0],tower:[5,0,2,9,7,6,1,4,8,10,11,3],maze:[6,7,3,8,11,5,10,4,2,1,9,0],reaction:[0,2,9,7,5,1,6,10,4,8,11,3],meteor:[7,6,5,9,0,2,1,8,11,10,4,3],imposter:[4,10,0,2,5,9,11,1,7,6,3,8],charades:[9,0,2,4,10,1,5,8,11,6,7,3],most:[5,1,9,0,2,10,4,7,8,11,3,6],this:[2,0,4,9,1,5,10,8,7,11,6,3]};
-let holidayAudio=null,holidayAudioLast=-1;
+let holidayAudio=null,holidayAudioLast=-1,currentPlaylist=[],playlistPosition=-1;
 function getHolidayPlaylist(which){if(which==="lobby")return SOLO?SOLO_XMAS_LOBBY:PARTY_XMAS_LOBBY;return XMAS_GAME_ORDER[which]||XMAS_GAME_ORDER[PAGE]||SOLO_XMAS_LOBBY}
-function stopMusic(){if(timer){clearInterval(timer);timer=null}if(holidayAudio){holidayAudio.pause();holidayAudio.currentTime=0}playing=false}
-function playMusic(nextMode,force=false){if(prefs.music===0){stopMusic();return}if(!force&&nextMode===mode&&playing)return;stopMusic();mode=nextMode;if(!holidayAudio){holidayAudio=new Audio();holidayAudio.preload="none";holidayAudio.addEventListener("ended",()=>{if(unlocked&&prefs.music>0)playMusic(mode,true)})}const list=getHolidayPlaylist(nextMode);let pick=list[Math.floor(Math.random()*list.length)];if(list.length>1&&pick===holidayAudioLast)pick=list[(list.indexOf(pick)+1)%list.length];holidayAudioLast=pick;track=REAL_XMAS_TRACKS[pick];now.textContent="NOW PLAYING · "+track[0]+" · INSTRUMENTAL CHRISTMAS";if(!unlocked)return;holidayAudio.src=track[1];holidayAudio.volume=Math.max(0,Math.min(1,prefs.music/100));holidayAudio.load();const start=holidayAudio.play();if(start&&start.then)start.then(()=>{playing=true}).catch(()=>{playing=false;now.textContent="TAP TO START CHRISTMAS MUSIC"});else playing=true}
+function stopMusic(){if(timer){clearInterval(timer);timer=null}if(holidayAudio){holidayAudio.pause();holidayAudio.currentTime=0}playing=false;syncMusicPopup()}
+function playPlaylistPosition(position){
+ if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode);
+ playlistPosition=(position+currentPlaylist.length)%currentPlaylist.length;
+ const pick=currentPlaylist[playlistPosition];holidayAudioLast=pick;track=REAL_XMAS_TRACKS[pick];
+ now.textContent="NOW PLAYING · "+track[0]+" · INSTRUMENTAL CHRISTMAS";
+ syncMusicPopup();
+ if(!unlocked||prefs.music===0)return;
+ if(!holidayAudio){holidayAudio=new Audio();holidayAudio.preload="none";holidayAudio.addEventListener("ended",()=>{if(unlocked&&prefs.music>0)nextTrack()});holidayAudio.addEventListener("timeupdate",syncMusicPopup);holidayAudio.addEventListener("loadedmetadata",syncMusicPopup);holidayAudio.addEventListener("play",()=>{playing=true;syncMusicPopup()});holidayAudio.addEventListener("pause",()=>{playing=false;syncMusicPopup()});holidayAudio.addEventListener("error",()=>{playing=false;now.textContent="THIS TRACK COULD NOT LOAD";syncMusicPopup()})}
+ holidayAudio.src=track[1];holidayAudio.volume=Math.max(0,Math.min(1,prefs.music/100));holidayAudio.load();
+ const start=holidayAudio.play();if(start&&start.then)start.then(()=>{playing=true;syncMusicPopup()}).catch(()=>{playing=false;now.textContent="TAP PLAY TO START CHRISTMAS MUSIC";syncMusicPopup()});else{playing=true;syncMusicPopup()}
+}
+function nextTrack(){if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode||currentMode());playPlaylistPosition(playlistPosition<0?0:playlistPosition+1)}
+function previousTrack(){if(holidayAudio&&holidayAudio.currentTime>3){holidayAudio.currentTime=0;syncMusicPopup();return}if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode||currentMode());playPlaylistPosition(playlistPosition<0?0:playlistPosition-1)}
+function toggleMusicPause(){
+ if(!holidayAudio||!track){if(unlocked&&prefs.music>0)playMusic(mode||currentMode(),true);return}
+ if(holidayAudio.paused){const p=holidayAudio.play();if(p&&p.then)p.then(()=>{playing=true;syncMusicPopup()}).catch(()=>{playing=false;syncMusicPopup()})}
+ else holidayAudio.pause();
+}
+function playMusic(nextMode,force=false){
+ if(prefs.music===0){stopMusic();return}
+ if(!force&&nextMode===mode&&playing)return;
+ stopMusic();mode=nextMode;currentPlaylist=getHolidayPlaylist(nextMode);
+ let position=Math.floor(Math.random()*currentPlaylist.length);
+ if(currentPlaylist.length>1&&currentPlaylist[position]===holidayAudioLast)position=(position+1)%currentPlaylist.length;
+ playPlaylistPosition(position);
+}
 
  function currentMode(){if(SOLO){const v=$("gameView");if(v&&v.classList.contains("show"))return window.__soloCurrentGame||"balloon";return"lobby"}return LOBBY?"lobby":PAGE}
  function unlock(){if(unlocked)return;unlocked=true;audio();playMusic(currentMode(),true)}
@@ -375,7 +436,7 @@ function playMusic(nextMode,force=false){if(prefs.music===0){stopMusic();return}
  };
  function activeGame(){return SOLO?(window.__soloCurrentGame||"balloon"):PAGE}
  function effect(kind){if(!unlocked||prefs.sfx===0||!ctx)return;const game=activeGame(),profile=sfxProfiles[game]||sfxProfiles.imposter;const base={choice:profile.choice||profile.tap,flip:profile.flip||profile.tap,build:profile.build||profile.success,react:profile.react||profile.success};const arr=base[kind]||profile[kind]||profile.tap;const t=ctx.currentTime;arr.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=game==="dodge"||game==="meteor"?"sawtooth":game==="target"||game==="reaction"?"square":"triangle";o.frequency.setValueAtTime(f,t+i*.065);g.gain.setValueAtTime(.0001,t+i*.065);g.gain.exponentialRampToValueAtTime(.15,t+i*.065+.012);g.gain.exponentialRampToValueAtTime(.0001,t+i*.065+.12);o.connect(g);g.connect(sfxBus);o.start(t+i*.065);o.stop(t+i*.065+.14)})}
- document.addEventListener("click",e=>{const el=e.target.closest("button,a,[role=button],canvas");if(!el||el===settingsBtn||el.closest("#arcadeSettingsOverlay")||el.id==="arcadeMusicToggle")return;let s="tap",v=((el.id||"")+" "+(el.textContent||"")).toLowerCase();if(/next|restart|start|play|mode/.test(v))s="next";if(/choice|left|right|vote|answer|option/.test(v))s="choice";if(/reveal|result|win|complete|submit/.test(v))s="success";if(/back|close|exit|cancel|home/.test(v))s="flip";if(el.tagName==="CANVAS")s="move";effect(s)},true);
+ document.addEventListener("click",e=>{const el=e.target.closest("button,a,[role=button],canvas");if(!el||el===settingsBtn||el.closest("#arcadeSettingsOverlay")||el.closest("#xmasMusicPopup")||el.id==="arcadeMusicToggle")return;let s="tap",v=((el.id||"")+" "+(el.textContent||"")).toLowerCase();if(/next|restart|start|play|mode/.test(v))s="next";if(/choice|left|right|vote|answer|option/.test(v))s="choice";if(/reveal|result|win|complete|submit/.test(v))s="success";if(/back|close|exit|cancel|home/.test(v))s="flip";if(el.tagName==="CANVAS")s="move";effect(s)},true);
  document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","w","a","s","d","z","c","Enter"].includes(e.key)&&!e.repeat){const n=performance.now();if(n-lastSfx>70){effect("move");lastSfx=n}}},true);
  window.addEventListener("game:sound",e=>effect(e.detail||"tap"));
  window.addEventListener("pagehide",stopMusic);
