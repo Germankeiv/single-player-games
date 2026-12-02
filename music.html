@@ -39,18 +39,32 @@ const duration=t=>{const n=Number(t.duration)||0;if(!n)return "";return Math.flo
 function updateQueue(){ $("queueCount").textContent="Queue: "+queue.length+" track"+(queue.length===1?"":"s"); }
 function showAd(){if(adOpen)return;adOpen=true;$("adBreak").classList.add("show");$("continueBtn").focus();}
 function trackCompleted(){if(adOpen)return;finished++;if(finished>=nextAdAt)showAd();}
-function playTrack(track){
+async function playTrack(track){
  if(!track?.id){status.textContent="This track is missing a playable ID.";return;}
  if(track.is_streamable===false){status.textContent="That track is not available to stream. Choose another result.";return;}
  playing=track;
  $("currentArtwork").src=artwork(track)||"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
  $("currentTitle").textContent=track.title||"Untitled track";
  $("currentArtist").textContent=track.user?.name||track.artist_name||"Unknown artist";
- status.textContent="Loading: "+(track.title||"selected track");
- audio.src=API+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(APP_NAME);
+ status.textContent="Getting audio stream: "+(track.title||"selected track");
+ audio.pause();
+ audio.removeAttribute("src");
  audio.load();
- const p=audio.play();
- if(p&&p.then)p.then(()=>{status.textContent="Playing: "+(track.title||"selected track");}).catch(()=>{status.textContent="Press play in the player controls to start this track.";});
+ try{
+  const streamEndpoint=API+"/tracks/"+encodeURIComponent(track.id)+"/stream?no_redirect=true&app_name="+encodeURIComponent(APP_NAME);
+  const response=await fetch(streamEndpoint,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Audius stream request returned HTTP "+response.status+".");
+  const payload=await response.json();
+  const streamUrl=typeof payload.data==="string"?payload.data:payload.data?.url;
+  if(!streamUrl||!/^https?:\/\//i.test(streamUrl))throw new Error("Audius did not return a playable audio URL for this track.");
+  audio.src=streamUrl;
+  audio.load();
+  status.textContent="Stream loaded. Press PLAY if it doesn't start automatically.";
+  try{await audio.play();status.textContent="Playing: "+(track.title||"selected track");}
+  catch(playError){status.textContent="Stream loaded. Press PLAY in the audio controls to start it.";}
+ }catch(err){
+  status.textContent=(err?.message||"Could not load this track.")+" Try another result.";
+ }
 }
 function addQueue(track){queue.push(track);updateQueue();status.textContent="Added to queue: "+(track.title||"Untitled track");}
 function renderTracks(tracks){
