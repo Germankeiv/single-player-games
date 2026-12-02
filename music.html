@@ -257,14 +257,21 @@ audio.addEventListener("playing",()=>{if(activeTrack)status.textContent="Now pla
 audio.addEventListener("waiting",()=>{if(activeTrack)status.textContent="Buffering "+(activeTrack.title||"track")+"…"});
 audio.addEventListener("stalled",()=>{if(activeTrack)status.textContent="The stream paused while loading. Check your connection or try another track."});
 audio.addEventListener("error",()=>{
- const c=audio.error?.code;
+ const failedTrack=activeTrack,c=audio.error?.code;
  const detail=c===2?"Network error while requesting the audio stream.":c===3?"The audio data could not be decoded.":c===4?"The provider returned an unsupported or unavailable audio format.":"The provider could not deliver this track.";
- if(activeTrack?.source==="Audius"&&!audiusFallbackUsed){
+ if(failedTrack?.source==="Audius"&&!audiusFallbackUsed){
   audiusFallbackUsed=true;
-  audio.src=FALLBACK_API+"/tracks/"+encodeURIComponent(activeTrack.id)+"/stream?app_name="+encodeURIComponent(APP_NAME);
+  status.textContent=detail+" Switching to Audius's backup stream…";
+  audio.src=FALLBACK_API+"/tracks/"+encodeURIComponent(failedTrack.id)+"/stream?app_name="+encodeURIComponent(APP_NAME);
   audio.load();
-  status.textContent=detail+" Trying Audius's alternate stream… Press PLAY if it does not resume.";
- }else status.textContent=detail+" Try another result.";
+  audio.play().then(()=>{
+   if(activeTrack===failedTrack)status.textContent="Now playing: "+(failedTrack.title||"selected track")+" · Audius backup";
+  }).catch(e=>{
+   if(activeTrack===failedTrack)status.textContent="Audius's backup stream could not start ("+(e?.name||"playback error")+"). Try another track or use the audio PLAY control.";
+  });
+ }else if(activeTrack===failedTrack){
+  status.textContent=detail+" Try another result. If every track fails, the provider may be temporarily unavailable.";
+ }
 });
 audio.addEventListener("ended",()=>{
  completed();if(adOpen)return;
