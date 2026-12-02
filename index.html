@@ -144,7 +144,7 @@ function mazeGame(area){
  function decodeMap(encoded,size){const raw=atob(encoded);if(raw.length!==size*size)return null;const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes;}
  function readProgress(which){try{return JSON.parse(localStorage.getItem(SAVE_PREFIX+which+"_state")||"null")}catch(e){return null}}
  function saveProgress(){if(!map||!player||mode==="menu")return;try{localStorage.setItem(SAVE_PREFIX+mode+"_state",JSON.stringify({level,n,x:player.x,y:player.y,moves,won,savedAt:Date.now()}));}catch(e){console.warn("Maze progress could not be saved:",e);}}
- function saveMap(which,bytes){try{localStorage.setItem(SAVE_PREFIX+which+"_map",encodeMap(bytes));return true;}catch(e){if(status)status.textContent="Not enough browser storage to save this maze map.";return false;}}
+ function saveMap(which,bytes){try{localStorage.setItem(SAVE_PREFIX+which+"_map",encodeMap(bytes));return true;}catch(e){const message=document.getElementById("mazeStatus");if(message)message.textContent="Not enough browser storage to save this maze map.";console.warn("Maze map could not be saved:",e);return false;}}
  function clearProgress(which){try{localStorage.removeItem(SAVE_PREFIX+which+"_state");localStorage.removeItem(SAVE_PREFIX+which+"_map");}catch(e){}}
  function hasProgress(which){const p=readProgress(which);return !!(p&&p.level>=1&&p.level<=(which==="mega"?MEGA_COUNT:NORMAL_LAST));}
  function showModes(){
