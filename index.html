@@ -143,7 +143,7 @@ function mazeGame(area){
  function encodeMap(bytes){let raw="";for(let i=0;i<bytes.length;i+=0x8000)raw+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(raw);}
  function decodeMap(encoded,size){const raw=atob(encoded);if(raw.length!==size*size)return null;const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes;}
  function readProgress(which){try{return JSON.parse(localStorage.getItem(SAVE_PREFIX+which+"_state")||"null")}catch(e){return null}}
- function saveProgress(){if(!map||!player||mode==="menu")return;try{localStorage.setItem(SAVE_PREFIX+mode+"_state",JSON.stringify({level,n,x:player.x,y:player.y,moves,won,savedAt:Date.now()}));}catch(e){if(status)status.textContent="Browser storage is full; progress could not be saved.";}}
+ function saveProgress(){if(!map||!player||mode==="menu")return;try{localStorage.setItem(SAVE_PREFIX+mode+"_state",JSON.stringify({level,n,x:player.x,y:player.y,moves,won,savedAt:Date.now()}));}catch(e){console.warn("Maze progress could not be saved:",e);}}
  function saveMap(which,bytes){try{localStorage.setItem(SAVE_PREFIX+which+"_map",encodeMap(bytes));return true;}catch(e){if(status)status.textContent="Not enough browser storage to save this maze map.";return false;}}
  function clearProgress(which){try{localStorage.removeItem(SAVE_PREFIX+which+"_state");localStorage.removeItem(SAVE_PREFIX+which+"_map");}catch(e){}}
  function hasProgress(which){const p=readProgress(which);return !!(p&&p.level>=1&&p.level<=(which==="mega"?MEGA_COUNT:NORMAL_LAST));}
@@ -189,6 +189,7 @@ function mazeGame(area){
     line.textContent=(isMega?"MEGA MAP "+level+" / 10":"CLASSIC MAZE "+level+" / 56")+" · "+n+"×"+n+" · MOVES: "+moves;
     status.textContent=restored?(won?"This maze was already cleared.":"Progress restored! Your saved position and maze have been loaded."):"Find the gold portal at the opposite corner.";
     saveProgress();
+    if(restored&&won&&!(isMega?level===MEGA_COUNT:level===NORMAL_LAST)){status.textContent="Your last maze was cleared. Loading the next one...";nextTimer=setTimeout(()=>{if(!alive||mode==="menu")return;level++;build();},700);}
    },30);
   }
   function draw(t=performance.now()){
