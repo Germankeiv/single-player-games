@@ -28,36 +28,56 @@
 <section class="ads" id="adBreak" aria-live="polite"><article class="ad"><small>GERMANKEIV AD · 01</small><h3>Game night instead?</h3><p>Grab your friends and try the party games together.</p><a href="https://germankeiv.github.io/imposter-party-edittion/">OPEN PARTY ARCADE ↗</a></article><article class="ad"><small>GERMANKEIV AD · 02</small><h3>Need a solo challenge?</h3><p>Eight arcade games are waiting. Beat your high score in Solo Arcade.</p><a href="https://germankeiv.github.io/single-player-games/">PLAY SOLO ARCADE ↗</a></article><div style="grid-column:1/-1;text-align:center"><button class="primary" id="continueBtn" type="button">CONTINUE LISTENING</button></div></section>
 </main><footer class="foot">Music Lounge · Powered by the Audius API · <a href="music-credits.html" style="color:#cceaff">MUSIC TERMS & CREDITS</a> · <a href="mailto:germankeiv@gmail.com" style="color:#cceaff">SUPPORT</a></footer></div>
 <script>(()=> {
-const API="https://api.audius.co/v1", APP_NAME="GermanKeivArcade";
+const API="https://api.audius.co/v1", FALLBACK_API="https://discoveryprovider.audius.co/v1", APP_NAME="GermanKeivArcade";
 const $=id=>document.getElementById(id), results=$("results"),status=$("status"),audio=$("audioPlayer");
-let queue=[],finished=0,nextAdAt=3+Math.floor(Math.random()*3),adOpen=false,searchToken=0;
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const artwork=t=>t.artwork?.["480x480"]||t.artwork?.["1000x1000"]||t.artwork?.["150x150"]||t.user?.profile_picture?.["480x480"]||"";
+let queue=[],finished=0,nextAdAt=3+Math.floor(Math.random()*3),adOpen=false,searchToken=0,activeTrack=null,audiusFallbackUsed=false;
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const artwork=t=>{
+ const a=t?.artwork;
+ if(typeof a==="string")return a;
+ if(a&&typeof a==="object")return a["480x480"]||a["1000x1000"]||a["150x150"]||a.url||"";
+ const p=t?.user?.profile_picture;
+ if(typeof p==="string")return p;
+ if(p&&typeof p==="object")return p["480x480"]||p["150x150"]||p.url||"";
+ return "";
+};
 const duration=t=>{const n=Number(t.duration)||0;return n?Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):""};
+const placeholder="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 function updateQueue(){$("queueCount").textContent="Queue: "+queue.length+" track"+(queue.length===1?"":"s")}
 function showAd(){if(adOpen)return;adOpen=true;$("adBreak").classList.add("show");$("continueBtn").focus()}
 function completed(){if(adOpen)return;if(++finished>=nextAdAt)showAd()}
+async function fetchTimed(url,options={},ms=12000){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
+ try{return await fetch(url,{...options,signal:controller.signal})}
+ finally{clearTimeout(timer)}
+}
 async function playTrack(t){
  if(!t?.id){status.textContent="This track is missing a playable ID.";return}
- $("currentArtwork").src=t.artwork||artwork(t)||"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+ activeTrack=t;audiusFallbackUsed=false;
+ $("currentArtwork").src=artwork(t)||placeholder;
  $("currentTitle").textContent=t.title||"Untitled track";
  $("currentArtist").textContent=(t.artist||t.user?.name||t.artist_name||"Unknown artist")+" · "+t.source;
- status.textContent="Loading from "+t.source+"…";audio.pause();audio.removeAttribute("src");audio.load();
+ status.textContent="Connecting to "+t.source+"…";
+ audio.pause();audio.removeAttribute("src");audio.load();
  audio.src=t.source==="Audius"?API+"/tracks/"+encodeURIComponent(t.id)+"/stream?app_name="+encodeURIComponent(APP_NAME):t.streamUrl;
  audio.load();
- try{await audio.play();status.textContent="Playing: "+(t.title||"selected track")+" · "+t.source}
- catch(e){status.textContent="Track loaded from "+t.source+". Press PLAY in the audio controls if it did not start."}
+ try{await audio.play();status.textContent="Connecting to "+t.source+"…"}
+ catch(e){
+  const reason=e?.name==="NotAllowedError"?"Your browser blocked automatic playback. Press PLAY in the audio controls.":e?.name==="NotSupportedError"?"This track format is not supported by your browser.":(e?.message||"The browser could not start this track.");
+  status.textContent=reason+" Try another result if it still won't play.";
+ }
 }
 function addQueue(t){queue.push(t);updateQueue();status.textContent="Added to queue: "+(t.title||"Untitled track")}
 function renderTracks(tracks){
  results.replaceChildren();
- if(!tracks.length){results.innerHTML='<div class="empty">No tracks found. Try another search.</div>';return}
+ if(!tracks.length){results.innerHTML='<div class="empty">No playable tracks found. Try another search or artist.</div>';return}
  tracks.slice(0,100).forEach(t=>{
   const card=document.createElement("article");card.className="track";
-  card.innerHTML='<img loading="lazy" alt="" src="'+esc(t.artwork||artwork(t)||"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=")+'"><div class="name">'+esc(t.title||"Untitled track")+'</div><div class="artist">'+esc(t.artist||t.user?.name||t.artist_name||"Unknown artist")+'</div><div class="meta"><strong>'+esc(t.source)+'</strong> · '+esc(t.genre||t.licenseLabel||"Music")+(duration(t)?" · "+duration(t):"")+'</div><div class="track-actions"><button type="button" data-play>▶ PLAY</button><button type="button" data-queue>＋ QUEUE</button></div>';
+  const art=artwork(t)||placeholder;
+  card.innerHTML='<img loading="lazy" alt="" src="'+esc(art)+'"><div class="name">'+esc(t.title||"Untitled track")+'</div><div class="artist">'+esc(t.artist||t.user?.name||t.artist_name||"Unknown artist")+'</div><div class="meta"><strong>'+esc(t.source)+'</strong> · '+esc(t.genre||t.licenseLabel||"Music")+(duration(t)?" · "+duration(t):"")+'</div><div class="track-actions"><button type="button" data-play>▶ PLAY</button><button type="button" data-queue>＋ QUEUE</button></div>';
   card.querySelector("[data-play]").addEventListener("click",()=>playTrack(t));
   card.querySelector("[data-queue]").addEventListener("click",()=>addQueue(t));
-  card.querySelector("img").addEventListener("error",e=>{e.currentTarget.style.visibility="hidden"});
+  card.querySelector("img").addEventListener("error",e=>{e.currentTarget.src=placeholder});
   results.append(card)
  })
 }
@@ -69,42 +89,70 @@ function allowedLicense(u){
 function licenseName(u){const s=String(u||"").toLowerCase();return s.includes("publicdomain")||s.includes("/zero/")?"Public domain / CC0":s.includes("by-sa")?"CC BY-SA":"CC BY"}
 async function searchAudius(q){
  const u=API+"/tracks/search?query="+encodeURIComponent(q)+"&limit=50&offset=0&sort_method=relevant&app_name="+encodeURIComponent(APP_NAME);
- const r=await fetch(u,{headers:{Accept:"application/json"}});if(!r.ok)throw Error("Audius search HTTP "+r.status);
- const p=await r.json();return (Array.isArray(p.data)?p.data:[]).map(t=>({...t,source:"Audius",artist:t.user?.name||t.artist_name||"Unknown artist"}))
+ const r=await fetchTimed(u,{headers:{Accept:"application/json"}},10000);
+ if(!r.ok)throw Error("Audius search returned HTTP "+r.status);
+ const p=await r.json();
+ return (Array.isArray(p.data)?p.data:[]).filter(t=>t.is_streamable!==false).map(t=>({...t,artwork:artwork(t),source:"Audius",artist:t.user?.name||t.artist_name||"Unknown artist"}))
 }
 async function searchArchive(q){
- const safe=q.replace(/["\\]/g," ");
- const lucene='mediatype:audio AND licenseurl:* AND (title:"'+safe+'" OR creator:"'+safe+'")';
- const params=new URLSearchParams({q:lucene,rows:"50",page:"1",output:"json"});
+ const safe=q.replace(/[+\-&|!(){}\[\]^"~*?:\\/]/g," ").replace(/\s+/g," ").trim();
+ if(!safe)return [];
+ const lucene='mediatype:audio AND licenseurl:http* AND (title:"'+safe+'" OR creator:"'+safe+'")';
+ const params=new URLSearchParams({q:lucene,rows:"30",page:"1",output:"json"});
  ["identifier","title","creator","licenseurl"].forEach(v=>params.append("fl[]",v));
- const r=await fetch("https://archive.org/advancedsearch.php?"+params.toString(),{headers:{Accept:"application/json"}});
- if(!r.ok)throw Error("Internet Archive search HTTP "+r.status);
- const p=await r.json(),docs=p.response?.docs||[];
- const settled=await Promise.allSettled(docs.map(async item=>{
-  const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(item.identifier),{headers:{Accept:"application/json"}});
-  if(!mr.ok)throw Error("Metadata unavailable");
-  const meta=await mr.json(),license=meta.metadata?.licenseurl||item.licenseurl||"";
-  if(!allowedLicense(license))return null;
-  const files=(meta.files||[]).filter(f=>/\.(mp3|ogg|oga|flac|wav|m4a|opus)$/i.test(f.name||"")&&!/thumb|spectrogram/i.test(f.name||""));
-  files.sort((a,b)=>{const rank=f=>/\.mp3$/i.test(f.name)?0:/\.ogg$/i.test(f.name)?1:/\.m4a$/i.test(f.name)?2:/\.flac$/i.test(f.name)?3:4;return rank(a)-rank(b)});
-  if(!files.length)return null;
-  const file=files[0],id=item.identifier;
-  return {id:"ia:"+id+":"+file.name,title:meta.metadata?.title||item.title||id,artist:meta.metadata?.creator||item.creator||"Internet Archive contributor",source:"Internet Archive",streamUrl:"https://archive.org/download/"+encodeURIComponent(id)+"/"+file.name.split("/").map(encodeURIComponent).join("/"),licenseLabel:licenseName(license),licenseUrl:license}
- }));
- return settled.filter(x=>x.status==="fulfilled"&&x.value).map(x=>x.value)
+ const r=await fetchTimed("https://archive.org/advancedsearch.php?"+params.toString(),{headers:{Accept:"application/json"}},12000);
+ if(!r.ok)throw Error("Internet Archive search returned HTTP "+r.status);
+ const p=await r.json(),docs=(p.response?.docs||[]).slice(0,30),found=[];
+ let cursor=0;
+ async function worker(){
+  while(cursor<docs.length){
+   const item=docs[cursor++];
+   try{
+    const mr=await fetchTimed("https://archive.org/metadata/"+encodeURIComponent(item.identifier),{headers:{Accept:"application/json"}},10000);
+    if(!mr.ok)continue;
+    const meta=await mr.json(),license=meta.metadata?.licenseurl||item.licenseurl||"";
+    if(!allowedLicense(license))continue;
+    const files=(meta.files||[]).filter(f=>/\.(mp3|ogg|oga|m4a|opus|wav)$/i.test(f.name||"")&&!/thumb|spectrogram/i.test(f.name||""));
+    files.sort((a,b)=>{const rank=f=>/\.mp3$/i.test(f.name)?0:/\.ogg$/i.test(f.name)?1:/\.m4a$/i.test(f.name)?2:3;return rank(a)-rank(b)});
+    if(!files.length)continue;
+    const file=files[0],id=item.identifier;
+    found.push({id:"ia:"+id+":"+file.name,title:meta.metadata?.title||item.title||id,artist:meta.metadata?.creator||item.creator||"Internet Archive contributor",source:"Internet Archive",streamUrl:"https://archive.org/download/"+encodeURIComponent(id)+"/"+file.name.split("/").map(encodeURIComponent).join("/"),licenseLabel:licenseName(license),licenseUrl:license});
+   }catch(e){}
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(6,docs.length)},worker));
+ return found
 }
 async function searchTracks(q){
  const token=++searchToken,b=$("searchButton");b.disabled=true;b.textContent="SEARCHING…";
- status.textContent="Searching Audius and Internet Archive…";
- results.innerHTML='<div class="empty">Searching both catalogs and checking Internet Archive license information…</div>';
- const out=await Promise.allSettled([searchAudius(q),searchArchive(q)]);if(token!==searchToken)return;
- const a=out[0].status==="fulfilled"?out[0].value:[],i=out[1].status==="fulfilled"?out[1].value:[];
- const all=[...a,...i].slice(0,100);renderTracks(all);
- status.textContent=all.length+" results for “"+q+"” · "+a.length+" Audius · "+i.length+" Internet Archive"+(out.some(x=>x.status==="rejected")?" · A source was unavailable":"")+".";
- b.disabled=false;b.textContent="SEARCH MUSIC"
+ status.textContent="Searching Audius first; Internet Archive will load separately…";
+ results.innerHTML='<div class="empty">Searching Audius…</div>';
+ let audiusCount=0,archiveCount=0,errors=[],aResults=[],iResults=[];
+ const paint=()=>{
+  if(token!==searchToken)return;
+  const current=[...aResults,...iResults];
+  renderTracks(current.slice(0,100));
+  status.textContent=current.length+" results for “"+q+"” · "+audiusCount+" Audius · "+archiveCount+" Internet Archive"+(errors.length?" · "+errors.join("; "):"")+(archiveCount===-1?"":" · Archive search may still be running");
+ };
+ const a=searchAudius(q).then(items=>{if(token!==searchToken)return;audiusCount=items.length;aResults=items;paint()}).catch(e=>{if(token!==searchToken)return;errors.push("Audius: "+(e.name==="AbortError"?"timed out":e.message));paint()});
+ const i=searchArchive(q).then(items=>{if(token!==searchToken)return;archiveCount=items.length;iResults=items;paint()}).catch(e=>{if(token!==searchToken)return;archiveCount=0;errors.push("Internet Archive: "+(e.name==="AbortError"?"timed out":e.message));paint()});
+ await Promise.allSettled([a,i]);
+ if(token===searchToken){b.disabled=false;b.textContent="SEARCH MUSIC";paint()}
 }
 $("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=$("searchQuery").value.trim();if(q)searchTracks(q)});
-audio.addEventListener("error",()=>{const c=audio.error?.code;status.textContent=(c===2?"Network connection interrupted.":c===3?"Audio format could not be decoded.":"The selected provider could not play this track.")+" Try another result."});
+audio.addEventListener("playing",()=>{if(activeTrack)status.textContent="Now playing: "+(activeTrack.title||"selected track")+" · "+activeTrack.source});
+audio.addEventListener("waiting",()=>{if(activeTrack)status.textContent="Buffering "+(activeTrack.title||"track")+"…"});
+audio.addEventListener("stalled",()=>{if(activeTrack)status.textContent="The stream paused while loading. Check your connection or try another track."});
+audio.addEventListener("error",()=>{
+ const c=audio.error?.code;
+ const detail=c===2?"Network error while requesting the audio stream.":c===3?"The audio data could not be decoded.":c===4?"The provider returned an unsupported or unavailable audio format.":"The provider could not deliver this track.";
+ if(activeTrack?.source==="Audius"&&!audiusFallbackUsed){
+  audiusFallbackUsed=true;
+  audio.src=FALLBACK_API+"/tracks/"+encodeURIComponent(activeTrack.id)+"/stream?app_name="+encodeURIComponent(APP_NAME);
+  audio.load();
+  status.textContent=detail+" Trying Audius's alternate stream… Press PLAY if it does not resume.";
+ }else status.textContent=detail+" Try another result.";
+});
 audio.addEventListener("ended",()=>{completed();if(queue.length&&!adOpen){const t=queue.shift();updateQueue();playTrack(t)}});
 $("clearQueue").addEventListener("click",()=>{queue=[];updateQueue();status.textContent="Queue cleared."});
 $("continueBtn").addEventListener("click",()=>{adOpen=false;finished=0;nextAdAt=3+Math.floor(Math.random()*3);$("adBreak").classList.remove("show");if(queue.length){const t=queue.shift();updateQueue();playTrack(t)}});
