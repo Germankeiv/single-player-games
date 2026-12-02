@@ -127,15 +127,15 @@ async function searchTracks(q){
  const token=++searchToken,b=$("searchButton");b.disabled=true;b.textContent="SEARCHING…";
  status.textContent="Searching Audius first; Internet Archive will load separately…";
  results.innerHTML='<div class="empty">Searching Audius…</div>';
- let audiusCount=0,archiveCount=0,errors=[],aResults=[],iResults=[];
+ let audiusCount=0,archiveCount=0,archiveDone=false,errors=[],aResults=[],iResults=[];
  const paint=()=>{
   if(token!==searchToken)return;
   const current=[...aResults,...iResults];
   renderTracks(current.slice(0,100));
-  status.textContent=current.length+" results for “"+q+"” · "+audiusCount+" Audius · "+archiveCount+" Internet Archive"+(errors.length?" · "+errors.join("; "):"")+(archiveCount===-1?"":" · Archive search may still be running");
+  status.textContent=current.length+" results for “"+q+"” · "+audiusCount+" Audius · "+archiveCount+" Internet Archive"+(errors.length?" · "+errors.join("; "):"")+(archiveDone?"":" · Internet Archive still searching");
  };
  const a=searchAudius(q).then(items=>{if(token!==searchToken)return;audiusCount=items.length;aResults=items;paint()}).catch(e=>{if(token!==searchToken)return;errors.push("Audius: "+(e.name==="AbortError"?"timed out":e.message));paint()});
- const i=searchArchive(q).then(items=>{if(token!==searchToken)return;archiveCount=items.length;iResults=items;paint()}).catch(e=>{if(token!==searchToken)return;archiveCount=0;errors.push("Internet Archive: "+(e.name==="AbortError"?"timed out":e.message));paint()});
+ const i=searchArchive(q).then(items=>{if(token!==searchToken)return;archiveCount=items.length;archiveDone=true;iResults=items;paint()}).catch(e=>{if(token!==searchToken)return;archiveCount=0;archiveDone=true;errors.push("Internet Archive: "+(e.name==="AbortError"?"timed out":e.message));paint()});
  await Promise.allSettled([a,i]);
  if(token===searchToken){b.disabled=false;b.textContent="SEARCH MUSIC";paint()}
 }
