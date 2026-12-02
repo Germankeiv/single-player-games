@@ -13,7 +13,35 @@
 html,body{min-height:100%;background:#071629!important}
 body{background-image:linear-gradient(120deg,rgba(3,8,24,.34),rgba(4,10,28,.50)),url("https://images.pexels.com/photos/10147530/pexels-photo-10147530.jpeg?cs=srgb&dl=pexels-nikita-grishin-128711293-10147530.jpg&fm=jpg")!important;background-size:cover!important;background-position:center 45%!important;background-attachment:fixed!important}
 .panel,.track-card,.result-card,.search-results{background-image:linear-gradient(145deg,rgba(5,13,30,.80),rgba(7,14,32,.84)),url("https://images.pexels.com/photos/10563400/pexels-photo-10563400.jpeg?cs=srgb&dl=pexels-lazarevkirill-10563400.jpg&fm=jpg")!important;background-size:cover!important;background-position:center!important;border-color:#d9f3ff55!important}
-</style></head>
+</style><style id="gk-embedded-lounge-style">
+html[data-embed="1"],html[data-embed="1"] body{height:100%;min-height:100%;overflow:auto;background:#071629!important}
+html[data-embed="1"] body:before{display:none!important}
+html[data-embed="1"] .wrap{width:100%;max-width:none;margin:0;padding:8px}
+html[data-embed="1"] .top,html[data-embed="1"] .hero,html[data-embed="1"] .foot{display:none!important}
+html[data-embed="1"] main.panel{padding:10px;border-radius:13px;box-shadow:none}
+html[data-embed="1"] .music-tabs{margin:0 0 10px;padding:4px;gap:5px}
+html[data-embed="1"] .music-tab{min-width:0;padding:10px 5px;font-size:10px}
+html[data-embed="1"] .section-title{margin-bottom:8px}
+html[data-embed="1"] .section-title .btn{display:none}
+html[data-embed="1"] .hint{font-size:10px;margin:7px 0 10px}
+html[data-embed="1"] .search{gap:6px}
+html[data-embed="1"] .search input{min-width:0;padding:11px}
+html[data-embed="1"] .search button,html[data-embed="1"] .primary{padding:10px 12px}
+html[data-embed="1"] .results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+html[data-embed="1"] .track{padding:8px;gap:6px}
+html[data-embed="1"] .track .name{font-size:11px}
+html[data-embed="1"] .track .artist,html[data-embed="1"] .track .meta{font-size:9px}
+html[data-embed="1"] .track-actions{gap:5px}
+html[data-embed="1"] .track-actions button{padding:8px 4px;font-size:9px}
+html[data-embed="1"] .player-panel{margin-top:12px;grid-template-columns:48px 1fr;padding:10px;gap:9px}
+html[data-embed="1"] .player-panel img{width:48px;height:48px}
+html[data-embed="1"] .now-title{font-size:13px}
+html[data-embed="1"] .audio-wrap audio{height:38px}
+html[data-embed="1"] .ads.show{grid-template-columns:1fr}
+html[data-embed="1"] .source-note{display:none}
+html[data-embed="1"] .queue-line{font-size:10px}
+</style>
+</head>
 <body><div class="wrap">
 <header class="top"><div class="brand">✦ SOLO ARCADE · MUSIC LOUNGE</div><nav class="nav"><a class="btn" href="index.html">SOLO ARCADE</a><a class="btn" href="party-sets.html">PARTY SETS</a><a class="btn" href="https://germankeiv.github.io/imposter-party-edittion/">PARTY ARCADE ↗</a></nav></header>
 <section class="hero"><small>YOUR MUSIC · YOUR CHOICE</small><h1>THE MUSIC LOUNGE</h1><p>Find independent music and play it right here.<br>Search, choose a song, and let the music run while you explore.</p></section>
@@ -49,8 +77,11 @@ body{background-image:linear-gradient(120deg,rgba(3,8,24,.34),rgba(4,10,28,.50))
 <section class="ads" id="adBreak" aria-live="polite"><article class="ad"><small>GERMANKEIV AD · 01</small><h3>Game night instead?</h3><p>Grab your friends and try the party games together.</p><a href="https://germankeiv.github.io/imposter-party-edittion/">OPEN PARTY ARCADE ↗</a></article><article class="ad"><small>GERMANKEIV AD · 02</small><h3>Need a solo challenge?</h3><p>Eight arcade games are waiting. Beat your high score in Solo Arcade.</p><a href="https://germankeiv.github.io/single-player-games/">PLAY SOLO ARCADE ↗</a></article><div style="grid-column:1/-1;text-align:center"><button class="btn" id="replayAdBtn" type="button">▶ PLAY AD AUDIO</button> <button class="primary" id="continueBtn" type="button">CONTINUE LISTENING</button></div></section>
 </main><footer class="foot">Music Lounge · Powered by the Audius API · <a href="music-credits.html" style="color:#cceaff">MUSIC TERMS & CREDITS</a> · <a href="mailto:germankeiv@gmail.com" style="color:#cceaff">SUPPORT</a></footer></div>
 <script>(()=> {
+const embedMode=new URLSearchParams(location.search).get("embed")==="1";if(embedMode)document.documentElement.dataset.embed="1";
 const API="https://api.audius.co/v1", FALLBACK_API="https://discoveryprovider.audius.co/v1", APP_NAME="GermanKeivArcade";
 const $=id=>document.getElementById(id), results=$("results"),status=$("status"),audio=$("audioPlayer");
+if(embedMode){try{const k=new URLSearchParams(location.search).get("site")==="solo"?"soloArcadeSettingsV3":"partyArcadeSettingsV3";const p=JSON.parse(localStorage.getItem(k)||"{}");audio.volume=Math.max(0,Math.min(1,Number(p.music??45)/100))}catch(e){audio.volume=.45}}
+window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.type!=="gk-music-volume")return;audio.volume=Math.max(0,Math.min(1,Number(e.data.volume)/100))});
 let queue=[],finished=0,nextAdAt=200,adOpen=false,searchToken=0,activeTrack=null,currentTrackCounted=false,audiusFallbackUsed=false,activeTab="search",lastSearchResults=[],radioTracks=[],genreTracks=[],radioActive=false,radioSeen=new Set();
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const artwork=t=>{
