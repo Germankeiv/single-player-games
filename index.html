@@ -274,7 +274,7 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
   <div class="arc-setting"><label for="arcTheme">BACKGROUND APPEARANCE</label><select id="arcTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="midnight">Midnight</option><option value="space">Deep Space</option></select></div>
   <div class="arc-setting"><label for="arcMusicVol">BACKGROUND MUSIC <output id="arcMusicValue">45%</output></label><input id="arcMusicVol" type="range" min="0" max="100" step="1" value="45"></div>
   <div class="arc-setting"><label for="arcSfxVol">GAME SOUND EFFECTS <output id="arcSfxValue">65%</output></label><input id="arcSfxVol" type="range" min="0" max="100" step="1" value="65"></div>
-  <div class="arc-setting"><label style="display:flex;align-items:center;gap:10px"><input id="arcKeepAwake" type="checkbox" style="width:18px;height:18px"> KEEP SCREEN AWAKE <output id="arcWakeStatus">OFF</output></label><p style="margin-bottom:0">Keeps the screen from dimming while this page is open, when supported.</p></div><div class="arc-setting"><div id="arcNowPlaying">Music will attempt to start when the page opens; your browser may require one click.</div><p style="margin-bottom:0">300 original generated holiday tracks plus 12 additional Christmas recordings.</p></div>
+  <div class="arc-setting"><label style="display:flex;align-items:center;gap:10px"><input id="arcKeepAwake" type="checkbox" style="width:18px;height:18px"> KEEP SCREEN AWAKE <output id="arcWakeStatus">OFF</output></label><p style="margin-bottom:0">Keeps the screen from dimming while this page is open, when supported.</p></div><div class="arc-setting"><div id="arcNowPlaying">Music will attempt to start when the page opens; your browser may require one click.</div><p style="margin-bottom:0">8 original acoustic tracks plus 12 Christmas recordings. The acoustic tracks have a country/folk feel.</p></div>
   <div class="arc-settings-actions"><button type="button" id="arcSettingsClose">DONE</button></div>
  </section>
 </div>
@@ -305,15 +305,15 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
  const xmpTitle=musicPopup.querySelector("#xmpTitle"),xmpPause=musicPopup.querySelector("#xmpPause"),xmpProgress=musicPopup.querySelector("#xmpProgress"),xmpElapsed=musicPopup.querySelector("#xmpElapsed"),xmpDuration=musicPopup.querySelector("#xmpDuration");
  function xmpTime(value){if(!Number.isFinite(value)||value<0)return"0:00";const m=Math.floor(value/60),s=Math.floor(value%60);return m+":"+String(s).padStart(2,"0")}
  function syncMusicPopup(){
-  const generated=track&&!Array.isArray(track),duration=generated?track.notes.length*track.tempo/1000:(holidayAudio&&Number.isFinite(holidayAudio.duration)?holidayAudio.duration:0),current=generated?step*track.tempo/1000:(holidayAudio&&Number.isFinite(holidayAudio.currentTime)?holidayAudio.currentTime:0);
+  const duration=holidayAudio&&Number.isFinite(holidayAudio.duration)?holidayAudio.duration:0,current=holidayAudio&&Number.isFinite(holidayAudio.currentTime)?holidayAudio.currentTime:0;
   musicPopup.hidden=musicPopupHidden||!track||prefs.music===0;musicToggle.hidden=!musicPopupHidden||!track||prefs.music===0;
-  xmpTitle.textContent=generated?track.label:(track&&track[0]?track[0]:"Christmas music");xmpElapsed.textContent=xmpTime(current);xmpDuration.textContent=xmpTime(duration);xmpProgress.max=duration||100;xmpProgress.value=duration?Math.min(current,duration):0;xmpPause.textContent=playing?"Ⅱ":"▶";xmpPause.setAttribute("aria-label",playing?"Pause music":"Resume music");
+  xmpTitle.textContent=track&&track[0]?track[0]:"Music";xmpElapsed.textContent=xmpTime(current);xmpDuration.textContent=xmpTime(duration);xmpProgress.max=duration||100;xmpProgress.value=duration?Math.min(current,duration):0;xmpPause.textContent=playing?"Ⅱ":"▶";xmpPause.setAttribute("aria-label",playing?"Pause music":"Resume music");
  }
  musicPopup.addEventListener("pointerdown",e=>e.stopPropagation());musicPopup.addEventListener("click",e=>e.stopPropagation());
  musicPopup.querySelector("#xmpPrevious").addEventListener("click",()=>previousTrack());
  musicPopup.querySelector("#xmpNext").addEventListener("click",()=>nextTrack());
  xmpPause.addEventListener("click",()=>{if(!unlocked){unlock();return}toggleMusicPause()});
- xmpProgress.addEventListener("input",()=>{if(track&&!Array.isArray(track)){step=Math.max(0,Math.min(track.notes.length-1,Math.floor(Number(xmpProgress.value)/Math.max(1,Number(xmpProgress.max))*track.notes.length)));syncMusicPopup()}else if(holidayAudio&&Number.isFinite(holidayAudio.duration)&&holidayAudio.duration>0)holidayAudio.currentTime=Number(xmpProgress.value)});
+ xmpProgress.addEventListener("input",()=>{if(holidayAudio&&Number.isFinite(holidayAudio.duration)&&holidayAudio.duration>0)holidayAudio.currentTime=Number(xmpProgress.value)});
 
  function save(){try{localStorage.setItem(STORE,JSON.stringify(prefs))}catch(e){}}
  function applyTheme(){document.body.dataset.arcadeTheme=prefs.theme;theme.value=prefs.theme}
@@ -334,107 +334,30 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
  }
  keepAwakeInput.checked=!!prefs.keepAwake;wakeRequested=!!prefs.keepAwake;keepAwakeInput.addEventListener("change",()=>setKeepAwake(keepAwakeInput.checked));if(prefs.keepAwake)wakeStatus.textContent="TAP TO ENABLE";
  function audio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!ctx){ctx=new AC();master=ctx.createGain();musicBus=ctx.createGain();sfxBus=ctx.createGain();musicBus.connect(master);sfxBus.connect(master);master.connect(ctx.destination);applyVolumes()}if(ctx.state==="suspended")ctx.resume();return ctx}
- function seeded(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
- const gameNames={balloon:"Balloon Guardian",dodge:"Dodge Zone",target:"Target Rush",memory:"Memory Match",tower:"Tower Builder",maze:"Maze Escape",reaction:"Reaction Rush",meteor:"Meteor Survival",imposter:"Imposter",charades:"Charades Rush","most-likely":"Most Likely To","this-or-that":"This or That"};
- const gameProfiles={"balloon":{"genre":"Dreamy Synthwave","root":196,"wave":"triangle","tempo":330,"scale":[0,2,4,7,9],"beat":"soft"},"dodge":{"genre":"Drum & Bass","root":110,"wave":"sawtooth","tempo":145,"scale":[0,3,5,7,10],"beat":"fast"},"target":{"genre":"8-Bit Arcade","root":220,"wave":"square","tempo":185,"scale":[0,2,4,7,11],"beat":"arcade"},"memory":{"genre":"Lo-fi Chillhop","root":174.61,"wave":"triangle","tempo":390,"scale":[0,2,3,7,9],"beat":"lofi"},"tower":{"genre":"Funk Groove","root":146.83,"wave":"sawtooth","tempo":270,"scale":[0,2,5,7,10],"beat":"funk"},"maze":{"genre":"Dark Ambient","root":110,"wave":"sine","tempo":570,"scale":[0,1,5,7,8],"beat":"ambient"},"reaction":{"genre":"Electro Techno","root":164.81,"wave":"square","tempo":190,"scale":[0,2,4,7,9],"beat":"techno"},"meteor":{"genre":"Cinematic Rock","root":130.81,"wave":"sawtooth","tempo":235,"scale":[0,3,5,7,10],"beat":"rock"},"imposter":{"genre":"Spy Jazz","root":155.56,"wave":"triangle","tempo":300,"scale":[0,2,3,5,7,10],"beat":"jazz"},"charades":{"genre":"Playful Swing","root":196,"wave":"triangle","tempo":260,"scale":[0,2,4,5,7,9],"beat":"swing"},"most-likely":{"genre":"Pop Bounce","root":174.61,"wave":"sawtooth","tempo":245,"scale":[0,2,4,7,9],"beat":"pop"},"this-or-that":{"genre":"Funky House","root":146.83,"wave":"square","tempo":215,"scale":[0,2,4,7,10],"beat":"house"}};
- const lobbyGenres=[{"genre":"Synthwave","root":196,"wave":"triangle","tempo":290,"scale":[0,2,4,7,9],"beat":"soft"},{"genre":"Chiptune","root":220,"wave":"square","tempo":175,"scale":[0,2,4,7,11],"beat":"arcade"},{"genre":"Lo-fi","root":174.61,"wave":"triangle","tempo":390,"scale":[0,2,3,7,9],"beat":"lofi"},{"genre":"Drum & Bass","root":110,"wave":"sawtooth","tempo":145,"scale":[0,3,5,7,10],"beat":"fast"},{"genre":"Jazz","root":155.56,"wave":"triangle","tempo":305,"scale":[0,2,3,5,7,10],"beat":"jazz"},{"genre":"Ambient","root":110,"wave":"sine","tempo":560,"scale":[0,1,5,7,8],"beat":"ambient"},{"genre":"Funk","root":146.83,"wave":"sawtooth","tempo":270,"scale":[0,2,5,7,10],"beat":"funk"},{"genre":"Electro","root":164.81,"wave":"square","tempo":190,"scale":[0,2,4,7,9],"beat":"techno"},{"genre":"Pop","root":174.61,"wave":"sawtooth","tempo":245,"scale":[0,2,4,7,9],"beat":"pop"},{"genre":"Cinematic","root":130.81,"wave":"sawtooth","tempo":235,"scale":[0,3,5,7,10],"beat":"rock"}];
- function makeTrack(seed,label,p,cosmic=false){const rand=seeded(seed),scale=p.scale,root=cosmic?55:p.root,notes=[];let pos=Math.floor(rand()*scale.length);for(let i=0;i<(cosmic?64:40);i++){if(rand()<.11){notes.push(null);continue}if(rand()<.72)pos=(pos+(rand()<.5?-1:1)+scale.length)%scale.length;const octave=rand()<.22?2:1;notes.push(root*Math.pow(2,(scale[pos]+12*(octave-1))/12))}return{seed,label,genre:cosmic?"Deep Space Ambient":p.genre,cosmic,notes,root,tempo:cosmic?690:Math.max(115,p.tempo+Math.floor(rand()*25)-12),wave:cosmic?"sine":p.wave,beat:cosmic?"ambient":p.beat,scale}}
- const classicLobbyTracks=Array.from({length:100},(_,i)=>{const p=lobbyGenres[i%lobbyGenres.length];return makeTrack(10001+i,"Lobby Mix "+String(i+1).padStart(2,"0")+" · "+p.genre,p)});
- const gameTrackSets={};Object.keys(gameProfiles).forEach((id,i)=>{const p=gameProfiles[id];gameTrackSets[id]=Array.from({length:10},(_,n)=>makeTrack(50000+i*101+n*17,gameNames[id]+" · "+p.genre+" "+(n+1),p))});
- 
- const holidayTitles=["Snowfall Arcade","Midnight Sleigh Ride","Candy Cane Comet","The Winter High Score","Jingle Bell Runway","Frostlight City","Gifts Under Neon","December Dreamers","North Pole Night Shift","Tinsel and Thunder","Evergreen Glow","Reindeer on the Rooftop","The Great Gift Dash","Starry Snowfall","Mistletoe Meteor","Holly Jolly Highway","Winter Wonder Run","The Cozy Countdown","Sugarplum Skies","Lights Across the Lobby","Sleigh Bells in Stereo","Snow Globe Skyline","The Peppermint Parade","December After Dark","The Blizzard Beat","Golden Ribbon Road","Frosted Window Lights","A Very Merry Level","Midnight at the Tree","The Snowflake Shuffle","Polar Lights Party","Wrapped in Wonder","The North Star Groove","Icicle City","The Christmas Circuit","Jolly Little Victory","Bright December Nights","The Last Gift on the Sleigh","Holiday High Score","A New Year of Snow"];
- const holidayOpen=["Snow is falling, lights are calling,","Red and green are softly glowing,","Hear the winter rhythm flowing,","Stars are dancing over rooftops,","Candy-colored skies are shining,","Every little bell is chiming,","Cold outside but hearts are glowing,","Through the snow our dreams are going,","Silver ribbons catch the moonlight,","Warm windows make the whole world bright"];
- const holidayMiddle=["we keep the good times rolling through the night.","every new adventure feels just right.","we chase the bright lights till the morning light.","the winter world is sparkling in our sight.","we find a little magic every time.","the whole town moves together in the rhyme.","we leave a trail of laughter in the snow.","and every shining moment starts to glow.","the stars above are keeping perfect time.","we turn a quiet evening into shine."];
- const holidayEnd=["So let the bells ring out, we're here to play.","We'll make a little magic Christmas day.","Keep the good times glowing all the way.","One more bright adventure starts today.","The winter beat will guide us on our way.","We'll save this happy moment for the day.","A brand-new memory is ours to make.","The best part is the friends we get to take.","Turn up the lights and let the snowflakes fly.","The holiday keeps shining in our sky."];
- function holidayLyrics(i,subject){const a=i%10,b=Math.floor(i/3)%10,c=(i*7+2)%10,d=(i*3+5)%10;return [holidayOpen[a]+" "+holidayMiddle[b],subject+" is glowing, "+holidayMiddle[c],holidayOpen[d]+" "+holidayMiddle[(a+c)%10],holidayEnd[(b+d)%10]].join("\n")}
- function holidayTrack(seed,label,p,index,subject){const t=makeTrack(seed,label,p);t.lyrics=holidayLyrics(index,subject);t.singerStyle=index%6;return t}
- const holidayLobbySeed=SOLO?82000:93000;
- const holidayLobbyTracks=Array.from({length:300},(_,i)=>{const p=lobbyGenres[i%lobbyGenres.length],brand=SOLO?"Solo Arcade":"Party Arcade";return holidayTrack(holidayLobbySeed+i,holidayTitles[i%holidayTitles.length]+" · "+brand+" Mix "+String(i+1).padStart(3,"0"),p,i,brand)});
- const lobbyTracks=holidayLobbyTracks;
- Object.keys(gameProfiles).forEach((id,i)=>{const p=gameProfiles[id];gameTrackSets[id]=Array.from({length:10},(_,n)=>holidayTrack(120000+i*211+n*19,holidayTitles[(i*3+n+8)%holidayTitles.length]+" · "+gameNames[id],p,i*10+n,gameNames[id]))});
- let voiceCycle=0;
- function singHoliday(track){if(!track||!track.lyrics||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{window.speechSynthesis.cancel();const voices=window.speechSynthesis.getVoices()||[];const female=voices.filter(v=>/female|woman|zira|samantha|aria|jenny|susan|karen|victoria/i.test(v.name));const male=voices.filter(v=>/david|mark|guy|ryan|james|daniel|george|thomas|fred|alexander/i.test(v.name));const group=track.singerStyle%3===0?female:track.singerStyle%3===1?male:voices;const voice=(group.length?group:voices).length?(group.length?group:voices)[(track.seed+voiceCycle++)%(group.length?group:voices).length]:null;track.lyrics.split("\n").forEach((line,i)=>{const u=new SpeechSynthesisUtterance(line);if(voice)u.voice=voice;u.rate=.88+((track.seed+i)%5)*.045;u.pitch=track.singerStyle%3===0?1.18:track.singerStyle%3===1?.84:1.02;u.volume=1;window.speechSynthesis.speak(u)})}catch(e){console.warn("Holiday vocals unavailable",e)}}
-
-let rareTrack=null;
- function pickTrack(nextMode){if(nextMode==="lobby"){if(Math.random()<.001){rareTrack=makeTrack(0x5ace2026,"EVENT HORIZON · RARE COSMIC TRACK",{genre:"Deep Space Ambient",root:55,wave:"sine",tempo:690,scale:[0,1,5,7,8],beat:"ambient"},true);return rareTrack}rareTrack=null;return lobbyTracks[Math.floor(Math.random()*lobbyTracks.length)]}const set=gameTrackSets[nextMode]||gameTrackSets[PAGE]||gameTrackSets.imposter;return set[Math.floor(Math.random()*set.length)]}
- function voice(freq,dur,vol,kind="piano",delay=0,bus=musicBus){
-  if(!ctx||!bus)return;const t=ctx.currentTime+delay;
-  const out=ctx.createGain(),filter=ctx.createBiquadFilter();filter.type="lowpass";
-  const settings={piano:[4200,.012,.22],strings:[1800,.34,.42],bass:[750,.018,.18],guitar:[2800,.008,.16],bell:[5200,.006,.65],cosmic:[1250,.8,.9]}[kind]||[2600,.02,.2];
-  filter.frequency.setValueAtTime(settings[0],t);filter.Q.value=.65;
-  const attack=settings[1],release=Math.max(.12,dur),peak=Math.max(.0001,vol);
-  out.gain.setValueAtTime(.0001,t);out.gain.linearRampToValueAtTime(peak,t+attack);
-  if(kind==="strings"||kind==="cosmic")out.gain.setTargetAtTime(.0001,t+attack+Math.max(.15,dur*.55),release*.45);
-  else out.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  filter.connect(out);out.connect(bus);
-  const waves=kind==="strings"?["sawtooth","triangle"]:kind==="bass"?["triangle"]:kind==="bell"?["sine","sine"]:kind==="guitar"?["triangle","sine"]:["triangle","sine"];
-  waves.forEach((wave,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);if(i===1)o.detune.setValueAtTime(kind==="strings"?-7:5,t);g.gain.value=i===0?.72:.28;o.connect(g);g.connect(filter);o.start(t);o.stop(t+dur+.12)});
-}
-function percussion(kind,when,vol=.025){
-  if(!ctx||!musicBus)return;const t=ctx.currentTime+when;
-  if(kind==="kick"){const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(43,t+.22);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.24);o.connect(g);g.connect(musicBus);o.start(t);o.stop(t+.25);return}
-  const length=Math.max(1,Math.floor(ctx.sampleRate*(kind==="hat"?.055:.19))),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
-  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
-  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buffer;filter.type="highpass";filter.frequency.value=kind==="hat"?6500:1100;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+(kind==="hat"?.055:.19));src.connect(filter);filter.connect(g);g.connect(musicBus);src.start(t);
-}
-function musicStep(){
- if(!playing||!track||!ctx||ctx.state!=="running")return;
- const n=track.notes[step%track.notes.length],b=track.beat,unit=Math.max(.18,track.tempo/1000);
- const progression=[0,5,7,3],root=track.root, chordRoot=root*Math.pow(2,progression[Math.floor(step/8)%4]/12);
- if(step%8===0){
-   const chord=track.cosmic?[0,7,12,19]:[0,4,7,11];
-   chord.forEach((semi,i)=>voice(chordRoot*Math.pow(2,semi/12),Math.min(3.4,unit*7.4),track.cosmic?.012:.014,"strings",i*.035));
-   voice(chordRoot/2,Math.min(2.5,unit*6),track.cosmic?.018:.038,"bass");
- }
- if(n){
-   const melodyKind=track.cosmic?"cosmic":b==="jazz"||b==="swing"?"piano":b==="rock"||b==="funk"||b==="house"?"guitar":"piano";
-   voice(n,Math.min(track.cosmic?2.8:.72,unit*(track.cosmic?4.4:1.8)),track.cosmic?.045:.052,melodyKind,0);
-   if(step%2===0&&!track.cosmic)voice(n*2,Math.min(.38,unit*.82),.012,"bell",.025);
- }
- if(step%4===0&&!track.cosmic)voice(root/2,Math.min(.42,unit*2.8),.035,"bass",.02);
- if(b!=="ambient"&&!track.cosmic){
-   if(step%4===0)percussion("kick",0,b==="soft"?.012:.024);
-   if((b==="fast"||b==="techno"||b==="house"||b==="pop")&&step%2===1)percussion("hat",0,.009);
-   if((b==="rock"||b==="jazz"||b==="swing"||b==="lofi"||b==="funk")&&step%4===2)percussion("snare",0,.012);
-   if((b==="jazz"||b==="swing")&&step%8===6)percussion("hat",0,.008);
- }
- if(track.cosmic&&step%12===0){voice(root*3.01,3.2,.014,"cosmic",.12);voice(root*4.02,3.6,.012,"cosmic",.22)}
- step++;
-}
-
-const REAL_XMAS_TRACKS=[["Jingle Bells","https://sheetsound.com/media/music/jingle-bells-festive.mp3?v=1371abe9fea9"],["We Wish You a Merry Christmas","https://sheetsound.com/media/music/we-wish-you-a-merry-christmas.mp3?v=526557ff239b"],["Deck the Halls","https://sheetsound.com/media/music/deck-the-halls-festive.mp3?v=3c8753294d84"],["Silent Night","https://sheetsound.com/media/music/silent-night-piano.mp3?v=6501f87870ad"],["O Christmas Tree Jazz","https://sheetsound.com/media/music/o-christmas-tree-jazz.mp3?v=c520c81f74b7"],["Joy to the World","https://sheetsound.com/media/music/joy-to-the-world-orchestral.mp3?v=fc0a7024942d"],["God Rest Ye Merry Gentlemen","https://sheetsound.com/media/music/god-rest-ye-merry-gentlemen-orchestral.mp3?v=ab6b21be9997"],["Carol of the Bells","https://sheetsound.com/media/music/carol-of-the-bells-orchestral.mp3?v=9d56d1215334"],["The First Noel","https://sheetsound.com/media/music/the-first-noel-orchestral.mp3?v=df67c7802269"],["Snow Day Parade","https://sheetsound.com/media/music/snow-day-parade.mp3?v=3c0c61f491a0"],["Fireside Café","https://sheetsound.com/media/music/fireside-cafe-jazz.mp3?v=1786b097684e"],["Christmas Eve Lights","https://sheetsound.com/media/music/christmas-eve-lights.mp3?v=0e430c77bdee"]];
+ const REAL_XMAS_TRACKS=[["Jingle Bells","https://sheetsound.com/media/music/jingle-bells-festive.mp3?v=1371abe9fea9"],["We Wish You a Merry Christmas","https://sheetsound.com/media/music/we-wish-you-a-merry-christmas.mp3?v=526557ff239b"],["Deck the Halls","https://sheetsound.com/media/music/deck-the-halls-festive.mp3?v=3c8753294d84"],["Silent Night","https://sheetsound.com/media/music/silent-night-piano.mp3?v=6501f87870ad"],["O Christmas Tree Jazz","https://sheetsound.com/media/music/o-christmas-tree-jazz.mp3?v=c520c81f74b7"],["Joy to the World","https://sheetsound.com/media/music/joy-to-the-world-orchestral.mp3?v=fc0a7024942d"],["God Rest Ye Merry Gentlemen","https://sheetsound.com/media/music/god-rest-ye-merry-gentlemen-orchestral.mp3?v=ab6b21be9997"],["Carol of the Bells","https://sheetsound.com/media/music/carol-of-the-bells-orchestral.mp3?v=9d56d1215334"],["The First Noel","https://sheetsound.com/media/music/the-first-noel-orchestral.mp3?v=df67c7802269"],["Snow Day Parade","https://sheetsound.com/media/music/snow-day-parade.mp3?v=3c0c61f491a0"],["Fireside Café","https://sheetsound.com/media/music/fireside-cafe-jazz.mp3?v=1786b097684e"],["Christmas Eve Lights","https://sheetsound.com/media/music/christmas-eve-lights.mp3?v=0e430c77bdee"]];
+const COUNTRY_ACOUSTIC_TRACKS=[["Porch Light","https://sheetsound.com/media/music/porch-light.mp3?v=1fa9a0e2bf20"],["Wildflower Road","https://sheetsound.com/media/music/wildflower-road.mp3?v=8a7998a9af2d"],["Campfire Story","https://sheetsound.com/media/music/campfire-story.mp3?v=20f20a3ed7a3"],["Picnic Blanket","https://sheetsound.com/media/music/picnic-blanket.mp3?v=68232ec8e989"],["Valley Walk","https://sheetsound.com/media/music/valley-walk.mp3?v=d817ab35c3cb"],["Homegrown","https://sheetsound.com/media/music/homegrown.mp3?v=e8121cefc334"],["Weekend Bike Ride","https://sheetsound.com/media/music/weekend-bike-ride.mp3?v=7981990d62d5"],["Warm Podcast Outro","https://sheetsound.com/media/music/podcast-outro-warm.mp3?v=cb6ff0d434e8"]];
+const ALL_MUSIC_TRACKS=[...COUNTRY_ACOUSTIC_TRACKS,...REAL_XMAS_TRACKS];
 const SOLO_XMAS_LOBBY=[0,1,2,3,9,10,11,4,5,6];
 const PARTY_XMAS_LOBBY=[4,5,6,7,8,10,11,0,2,9];
 const XMAS_GAME_ORDER={balloon:[0,9,1,2,3,10,11,4,5,6,7,8],dodge:[7,6,2,0,5,9,1,10,11,3,4,8],target:[0,2,7,9,5,1,6,8,10,11,3,4],memory:[3,10,11,8,4,5,1,2,6,7,9,0],tower:[5,0,2,9,7,6,1,4,8,10,11,3],maze:[6,7,3,8,11,5,10,4,2,1,9,0],reaction:[0,2,9,7,5,1,6,10,4,8,11,3],meteor:[7,6,5,9,0,2,1,8,11,10,4,3],imposter:[4,10,0,2,5,9,11,1,7,6,3,8],charades:[9,0,2,4,10,1,5,8,11,6,7,3],most:[5,1,9,0,2,10,4,7,8,11,3,6],this:[2,0,4,9,1,5,10,8,7,11,6,3]};
 let holidayAudio=null,holidayAudioLast=-1,currentPlaylist=[],playlistPosition=-1;
-function getHolidayPlaylist(which){return Array.from({length:312},(_,i)=>i)}
+function getHolidayPlaylist(which){return Array.from({length:ALL_MUSIC_TRACKS.length},(_,i)=>i)}
 function stopMusic(){if(timer){clearInterval(timer);timer=null}if(holidayAudio){holidayAudio.pause();holidayAudio.currentTime=0}if(window.speechSynthesis)window.speechSynthesis.cancel();playing=false;syncMusicPopup()}
-function beginGeneratedTrack(t,resume=false){
- if(!ctx||!t||track!==t)return;if(timer){clearInterval(timer);timer=null}if(!resume)step=0;playing=true;
- if(!resume)singHoliday(t);else if(window.speechSynthesis)window.speechSynthesis.resume();
- timer=setInterval(()=>{if(!playing||track!==t)return;if(step>=t.notes.length){nextTrack();return}musicStep();syncMusicPopup()},t.tempo);syncMusicPopup();
-}
-function startGeneratedTrack(t,resume=false){
- const c=audio();if(!c)return;if(c.state==="running"){beginGeneratedTrack(t,resume);return}
- c.resume().then(()=>{if(unlocked&&track===t)beginGeneratedTrack(t,resume)}).catch(()=>{playing=false;now.textContent="TAP PLAY OR CLICK THE PAGE TO START MUSIC";syncMusicPopup()});
-}
 function playPlaylistPosition(position){
  if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode);playlistPosition=(position+currentPlaylist.length)%currentPlaylist.length;
- const pick=currentPlaylist[playlistPosition];holidayAudioLast=pick;
- if(pick<300){track=holidayLobbyTracks[pick];now.textContent="NOW PLAYING · "+track.label+" · ORIGINAL HOLIDAY MIX";if(holidayAudio){holidayAudio.pause();holidayAudio.currentTime=0}syncMusicPopup();if(unlocked&&prefs.music>0)startGeneratedTrack(track);return}
- track=REAL_XMAS_TRACKS[pick-300];now.textContent="NOW PLAYING · "+track[0]+" · INSTRUMENTAL CHRISTMAS";syncMusicPopup();if(!unlocked||prefs.music===0)return;
- if(timer){clearInterval(timer);timer=null}if(window.speechSynthesis)window.speechSynthesis.cancel();
+ track=ALL_MUSIC_TRACKS[currentPlaylist[playlistPosition]];holidayAudioLast=currentPlaylist[playlistPosition];
+ now.textContent="NOW PLAYING · "+track[0];syncMusicPopup();if(!unlocked||prefs.music===0)return;
+ if(timer){clearInterval(timer);timer=null}
  if(!holidayAudio){holidayAudio=new Audio();holidayAudio.preload="none";holidayAudio.addEventListener("ended",()=>{if(unlocked&&prefs.music>0)nextTrack()});holidayAudio.addEventListener("timeupdate",syncMusicPopup);holidayAudio.addEventListener("loadedmetadata",syncMusicPopup);holidayAudio.addEventListener("play",()=>{playing=true;syncMusicPopup()});holidayAudio.addEventListener("pause",()=>{playing=false;syncMusicPopup()});holidayAudio.addEventListener("error",()=>{playing=false;now.textContent="THIS TRACK COULD NOT LOAD";syncMusicPopup()})}
- holidayAudio.src=track[1];holidayAudio.volume=Math.max(0,Math.min(1,prefs.music/100));holidayAudio.load();const start=holidayAudio.play();if(start&&start.then)start.then(()=>{playing=true;syncMusicPopup()}).catch(()=>{playing=false;now.textContent="TAP PLAY TO START CHRISTMAS MUSIC";syncMusicPopup()});else{playing=true;syncMusicPopup()}
+ holidayAudio.src=track[1];holidayAudio.volume=Math.max(0,Math.min(1,prefs.music/100));holidayAudio.load();const start=holidayAudio.play();if(start&&start.then)start.then(()=>{playing=true;syncMusicPopup()}).catch(()=>{playing=false;now.textContent="TAP PLAY TO START MUSIC";syncMusicPopup()});else{playing=true;syncMusicPopup()}
 }
 function nextTrack(){if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode||currentMode());playPlaylistPosition(playlistPosition<0?0:playlistPosition+1)}
-function previousTrack(){if(track&&!Array.isArray(track)&&step*track.tempo/1000>3){step=0;if(window.speechSynthesis)window.speechSynthesis.cancel();singHoliday(track);syncMusicPopup();return}if(holidayAudio&&holidayAudio.currentTime>3){holidayAudio.currentTime=0;syncMusicPopup();return}if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode||currentMode());playPlaylistPosition(playlistPosition<0?0:playlistPosition-1)}
+function previousTrack(){if(holidayAudio&&holidayAudio.currentTime>3){holidayAudio.currentTime=0;syncMusicPopup();return}if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode||currentMode());playPlaylistPosition(playlistPosition<0?0:playlistPosition-1)}
 function toggleMusicPause(){
  if(!unlocked){unlock();return}
- if(track&&!Array.isArray(track)){if(playing){playing=false;if(timer){clearInterval(timer);timer=null}if(window.speechSynthesis)window.speechSynthesis.pause();syncMusicPopup()}else startGeneratedTrack(track,true);return}
  if(!holidayAudio||!track){if(prefs.music>0)playMusic(mode||currentMode(),true);return}
  if(holidayAudio.paused){const p=holidayAudio.play();if(p&&p.then)p.then(()=>{playing=true;syncMusicPopup()}).catch(()=>{playing=false;syncMusicPopup()})}else holidayAudio.pause();
-}
+ }
 function playMusic(nextMode,force=false){
  if(prefs.music===0){stopMusic();return}
  if(!force&&nextMode===mode&&playing)return;
@@ -446,7 +369,7 @@ function playMusic(nextMode,force=false){
 
  function currentMode(){if(SOLO){const v=$("gameView");if(v&&v.classList.contains("show"))return window.__soloCurrentGame||"balloon";return"lobby"}return LOBBY?"lobby":PAGE}
  function unlock(){if(unlocked){if(prefs.keepAwake&&!wakeLock)setKeepAwake(true);return}unlocked=true;audio();playMusic(currentMode(),true);if(prefs.keepAwake)setKeepAwake(true)}
- window.addEventListener("load",()=>{if(prefs.music<=0)return;audio();mode=currentMode();currentPlaylist=getHolidayPlaylist(mode);playPlaylistPosition(Math.floor(Math.random()*currentPlaylist.length));if(ctx)ctx.resume().then(()=>{if(ctx&&ctx.state==="running"&&!unlocked&&track&&!Array.isArray(track)){unlocked=true;startGeneratedTrack(track)}}).catch(()=>{now.textContent="MUSIC READY · CLICK OR TAP ONCE IF YOUR BROWSER BLOCKS AUTOPLAY"});if(!ctx||ctx.state!=="running")now.textContent="MUSIC READY · CLICK OR TAP ONCE IF YOUR BROWSER BLOCKS AUTOPLAY"});
+ window.addEventListener("load",()=>{if(prefs.music<=0)return;mode=currentMode();currentPlaylist=getHolidayPlaylist(mode);playPlaylistPosition(Math.floor(Math.random()*currentPlaylist.length));now.textContent="MUSIC READY · CLICK OR TAP ONCE IF YOUR BROWSER BLOCKS AUTOPLAY"});
  document.addEventListener("pointerdown",unlock,{once:true,passive:true});document.addEventListener("keydown",unlock,{once:true});
  document.addEventListener("visibilitychange",()=>{if(document.hidden){stopMusic();if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}}else{if(unlocked)playMusic(currentMode(),true);if(prefs.keepAwake&&wakeRequested)setKeepAwake(true)}});
  if(SOLO){const v=$("gameView");if(v)new MutationObserver(()=>{if(unlocked)playMusic(currentMode())}).observe(v,{attributes:true,attributeFilter:["class"]});const original=window.openGame;if(typeof original==="function"){window.openGame=function(id){window.__soloCurrentGame=id;return original.apply(this,arguments)}}}
@@ -470,7 +393,7 @@ function playMusic(nextMode,force=false){
  document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","w","a","s","d","z","c","Enter"].includes(e.key)&&!e.repeat){const n=performance.now();if(n-lastSfx>70){effect("move");lastSfx=n}}},true);
  window.addEventListener("game:sound",e=>effect(e.detail||"tap"));
  window.addEventListener("pagehide",stopMusic);
- if(LOBBY)now.textContent="10 CHRISTMAS INSTRUMENTALS · SHUFFLE ENABLED";else now.textContent="12 CHRISTMAS INSTRUMENTALS · SHUFFLE ENABLED";
+ if(LOBBY)now.textContent="20 COUNTRY-STYLE & CHRISTMAS RECORDINGS · SHUFFLE ENABLED";else now.textContent="20 COUNTRY-STYLE & CHRISTMAS RECORDINGS · SHUFFLE ENABLED";
 })();
 </script>
 <style id="cross-promo-style">#holidayCrossPromo{position:fixed;z-index:9998;left:50%;bottom:22px;transform:translate(-50%,20px);width:min(680px,calc(100% - 28px));padding:17px 20px;border:1px solid #ffe08a;border-radius:18px;background:linear-gradient(110deg,#071a38f2,#351344f2);box-shadow:0 14px 55px #0009,0 0 28px #ffcf6a44;color:#fff;text-align:center;font:900 13px/1.5 Inter,system-ui,sans-serif;letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}#holidayCrossPromo.show{opacity:1;transform:translate(-50%,0)}#holidayCrossPromo strong{color:#ffe18a}#holidayCrossPromo small{display:block;margin-top:5px;color:#aeeeff;font-size:10px;letter-spacing:.16em}</style><div id="holidayCrossPromo" role="status" aria-live="polite">HAVE YOU TRIED OUR OTHER SITE YET? GO TRY IT NOW!<br>JUST CLICK ONE OF THE MANY OPTIONS IN THE TOP RIGHT OF YOUR SCREEN!<small>CHRISTMAS ARCADE CROSSOVER · <span id="holidayPromoCount">8</span> SECONDS</small></div><script>(function(){const el=document.getElementById("holidayCrossPromo");if(!el)return;let seen=false;try{seen=sessionStorage.getItem("holidayCrossPromoSeen")==="1"}catch(e){}if(seen)return;let left=8;const count=document.getElementById("holidayPromoCount");setTimeout(()=>{el.classList.add("show");const timer=setInterval(()=>{left--;if(count)count.textContent=String(Math.max(0,left));if(left<=0){clearInterval(timer);el.classList.remove("show");try{sessionStorage.setItem("holidayCrossPromoSeen","1")}catch(e){}}},1000)},1800)})();</script></body></html>
