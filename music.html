@@ -81,7 +81,7 @@ const embedMode=new URLSearchParams(location.search).get("embed")==="1";if(embed
 const API="https://api.audius.co/v1", FALLBACK_API="https://discoveryprovider.audius.co/v1", APP_NAME="GermanKeivArcade";
 const $=id=>document.getElementById(id), results=$("results"),status=$("status"),audio=$("audioPlayer");
 if(embedMode){try{const k=new URLSearchParams(location.search).get("site")==="solo"?"soloArcadeSettingsV3":"partyArcadeSettingsV3";const p=JSON.parse(localStorage.getItem(k)||"{}");audio.volume=Math.max(0,Math.min(1,Number(p.music??45)/100))}catch(e){audio.volume=.45}}
-window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.type!=="gk-music-volume")return;audio.volume=Math.max(0,Math.min(1,Number(e.data.volume)/100))});
+window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.type==="gk-music-volume"){audio.volume=Math.max(0,Math.min(1,Number(e.data.volume)/100));return}if(e.data.type==="gk-music-stop")audio.pause()});
 let queue=[],finished=0,nextAdAt=200,adOpen=false,searchToken=0,activeTrack=null,currentTrackCounted=false,audiusFallbackUsed=false,activeTab="search",lastSearchResults=[],radioTracks=[],genreTracks=[],radioActive=false,radioSeen=new Set();
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const artwork=t=>{
