@@ -309,10 +309,10 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
   musicPopup.hidden=musicPopupHidden||!track||prefs.music===0;musicToggle.hidden=!musicPopupHidden||!track||prefs.music===0;
   xmpTitle.textContent=generated?track.label:(track&&track[0]?track[0]:"Christmas music");xmpElapsed.textContent=xmpTime(current);xmpDuration.textContent=xmpTime(duration);xmpProgress.max=duration||100;xmpProgress.value=duration?Math.min(current,duration):0;xmpPause.textContent=playing?"Ⅱ":"▶";xmpPause.setAttribute("aria-label",playing?"Pause music":"Resume music");
  }
- musicPopup.addEventListener("click",e=>e.stopPropagation());
+ musicPopup.addEventListener("pointerdown",e=>e.stopPropagation());musicPopup.addEventListener("click",e=>e.stopPropagation());
  musicPopup.querySelector("#xmpPrevious").addEventListener("click",()=>previousTrack());
  musicPopup.querySelector("#xmpNext").addEventListener("click",()=>nextTrack());
- xmpPause.addEventListener("click",()=>{if(!unlocked)unlock();toggleMusicPause()});
+ xmpPause.addEventListener("click",()=>{if(!unlocked){unlock();return}toggleMusicPause()});
  xmpProgress.addEventListener("input",()=>{if(track&&!Array.isArray(track)){step=Math.max(0,Math.min(track.notes.length-1,Math.floor(Number(xmpProgress.value)/Math.max(1,Number(xmpProgress.max))*track.notes.length)));syncMusicPopup()}else if(holidayAudio&&Number.isFinite(holidayAudio.duration)&&holidayAudio.duration>0)holidayAudio.currentTime=Number(xmpProgress.value)});
 
  function save(){try{localStorage.setItem(STORE,JSON.stringify(prefs))}catch(e){}}
