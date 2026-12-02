@@ -45,13 +45,13 @@ body{background-image:linear-gradient(120deg,rgba(3,8,24,.34),rgba(4,10,28,.50))
 <div><div class="now-label">NOW PLAYING</div><div class="now-title" id="currentTitle">Nothing playing yet</div><div class="now-artist" id="currentArtist">Choose a song from the search results.</div></div>
 <div class="audio-wrap"><audio id="audioPlayer" controls preload="none"></audio><div class="queue-line"><span id="queueCount">Queue: 0 tracks</span><button class="btn" id="clearQueue" type="button">CLEAR QUEUE</button></div></div>
 </section>
-<div class="source-note">Music is streamed directly from Audius or Internet Archive. Internet Archive results are filtered for explicit CC BY, CC BY-SA, CC0, or public-domain license metadata; check each item’s rights details. GermanKeiv audio promotions appear after a random 2–5 songs. Skipping to another track counts the current song toward the ad break; no third-party ad slots are added.</div>
+<div class="source-note">Music is streamed directly from Audius or Internet Archive. Internet Archive results are filtered for explicit CC BY, CC BY-SA, CC0, or public-domain license metadata; check each item’s rights details. GermanKeiv audio promotions appear after every 200 songs. Skipping to another track counts the current song toward the ad break; no third-party ad slots are added.</div>
 <section class="ads" id="adBreak" aria-live="polite"><article class="ad"><small>GERMANKEIV AD · 01</small><h3>Game night instead?</h3><p>Grab your friends and try the party games together.</p><a href="https://germankeiv.github.io/imposter-party-edittion/">OPEN PARTY ARCADE ↗</a></article><article class="ad"><small>GERMANKEIV AD · 02</small><h3>Need a solo challenge?</h3><p>Eight arcade games are waiting. Beat your high score in Solo Arcade.</p><a href="https://germankeiv.github.io/single-player-games/">PLAY SOLO ARCADE ↗</a></article><div style="grid-column:1/-1;text-align:center"><button class="btn" id="replayAdBtn" type="button">▶ PLAY AD AUDIO</button> <button class="primary" id="continueBtn" type="button">CONTINUE LISTENING</button></div></section>
 </main><footer class="foot">Music Lounge · Powered by the Audius API · <a href="music-credits.html" style="color:#cceaff">MUSIC TERMS & CREDITS</a> · <a href="mailto:germankeiv@gmail.com" style="color:#cceaff">SUPPORT</a></footer></div>
 <script>(()=> {
 const API="https://api.audius.co/v1", FALLBACK_API="https://discoveryprovider.audius.co/v1", APP_NAME="GermanKeivArcade";
 const $=id=>document.getElementById(id), results=$("results"),status=$("status"),audio=$("audioPlayer");
-let queue=[],finished=0,nextAdAt=2+Math.floor(Math.random()*4),adOpen=false,searchToken=0,activeTrack=null,currentTrackCounted=false,audiusFallbackUsed=false,activeTab="search",lastSearchResults=[],radioTracks=[],genreTracks=[],radioActive=false,radioSeen=new Set();
+let queue=[],finished=0,nextAdAt=200,adOpen=false,searchToken=0,activeTrack=null,currentTrackCounted=false,audiusFallbackUsed=false,activeTab="search",lastSearchResults=[],radioTracks=[],genreTracks=[],radioActive=false,radioSeen=new Set();
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const artwork=t=>{
  const a=t?.artwork;
@@ -273,7 +273,7 @@ audio.addEventListener("ended",()=>{
  });
 $("clearQueue").addEventListener("click",()=>{queue=[];updateQueue();status.textContent="Queue cleared."});
 $("continueBtn").addEventListener("click",()=>{
- stopPromoAudio();adOpen=false;finished=0;nextAdAt=2+Math.floor(Math.random()*4);$("adBreak").classList.remove("show");
+ stopPromoAudio();adOpen=false;finished=0;nextAdAt=200;$("adBreak").classList.remove("show");
  if(queue.length){const t=queue.shift();updateQueue();playTrack(t)}
  else if(radioActive)refillRadio(true).catch(e=>{radioActive=false;$("radioStop").hidden=true;status.textContent="Radio paused: "+(e.message||"Unable to load more tracks.")})
  });
