@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- Audius refresh deployment: 2026-12-02 -->
+<!-- Unified Audius + licensed Internet Archive search -->
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b18">
 <title>Music Lounge — Solo Arcade</title>
@@ -14,9 +14,9 @@
 <header class="top"><div class="brand">✦ SOLO ARCADE · MUSIC LOUNGE</div><nav class="nav"><a class="btn" href="index.html">SOLO ARCADE</a><a class="btn" href="party-sets.html">PARTY SETS</a><a class="btn" href="https://germankeiv.github.io/imposter-party-edittion/">PARTY ARCADE ↗</a></nav></header>
 <section class="hero"><small>YOUR MUSIC · YOUR CHOICE</small><h1>THE MUSIC LOUNGE</h1><p>Find independent music and play it right here.<br>Search, choose a song, and let the music run while you explore.</p></section>
 <main class="panel">
-<div class="section-title"><h2>♫ DISCOVER MUSIC</h2><span class="btn">POWERED BY AUDIUS</span></div>
+<div class="section-title"><h2>♫ DISCOVER MUSIC</h2><span class="btn">AUDIUS + INTERNET ARCHIVE</span></div>
 <form class="search" id="searchForm"><input id="searchQuery" placeholder="Search songs, artists, or genres…" maxlength="160" autocomplete="off" required><button id="searchButton" type="submit">SEARCH MUSIC</button></form>
-<p class="hint">Search the Audius music catalog. Choose PLAY to start a track immediately or QUEUE to add it after the current song. Up to 25 results appear per search.</p>
+<p class="hint">Search both music catalogs in one place. Up to 100 combined results can appear; each song shows its source. Internet Archive results are included only when an explicit eligible reuse license is listed.</p>
 <div class="status" id="status" role="status" aria-live="polite">Ready to search. Try an artist, song title, or genre.</div>
 <div class="results" id="results"><div class="empty">Your search results will appear here.</div></div>
 <section class="player-panel" aria-label="Music player">
@@ -24,88 +24,89 @@
 <div><div class="now-label">NOW PLAYING</div><div class="now-title" id="currentTitle">Nothing playing yet</div><div class="now-artist" id="currentArtist">Choose a song from the search results.</div></div>
 <div class="audio-wrap"><audio id="audioPlayer" controls preload="none"></audio><div class="queue-line"><span id="queueCount">Queue: 0 tracks</span><button class="btn" id="clearQueue" type="button">CLEAR QUEUE</button></div></div>
 </section>
-<div class="source-note">Music is streamed from Audius. Track availability and playback rights are managed by the artists and Audius. GermanKeiv's own arcade promotions may appear after 3–5 completed tracks; no third-party ad slots are added by this Music Lounge.</div>
+<div class="source-note">Music is streamed directly from Audius or Internet Archive. Internet Archive results are filtered for explicit CC BY, CC BY-SA, CC0, or public-domain license metadata; check each item’s rights details. GermanKeiv arcade promotions may appear after 3–5 completed tracks; no third-party ad slots are added by this Music Lounge.</div>
 <section class="ads" id="adBreak" aria-live="polite"><article class="ad"><small>GERMANKEIV AD · 01</small><h3>Game night instead?</h3><p>Grab your friends and try the party games together.</p><a href="https://germankeiv.github.io/imposter-party-edittion/">OPEN PARTY ARCADE ↗</a></article><article class="ad"><small>GERMANKEIV AD · 02</small><h3>Need a solo challenge?</h3><p>Eight arcade games are waiting. Beat your high score in Solo Arcade.</p><a href="https://germankeiv.github.io/single-player-games/">PLAY SOLO ARCADE ↗</a></article><div style="grid-column:1/-1;text-align:center"><button class="primary" id="continueBtn" type="button">CONTINUE LISTENING</button></div></section>
-</main><footer class="foot">Music Lounge · Powered by the Audius API · <a href="mailto:germankeiv@gmail.com" style="color:#cceaff">SUPPORT</a></footer></div>
-<script>
-(()=> {
+</main><footer class="foot">Music Lounge · Powered by the Audius API · <a href="music-credits.html" style="color:#cceaff">MUSIC TERMS & CREDITS</a> · <a href="mailto:germankeiv@gmail.com" style="color:#cceaff">SUPPORT</a></footer></div>
+<script>(()=> {
 const API="https://api.audius.co/v1", APP_NAME="GermanKeivArcade";
-const $=id=>document.getElementById(id);
-const results=$("results"),status=$("status"),audio=$("audioPlayer");
-let queue=[],playing=null,finished=0,nextAdAt=3+Math.floor(Math.random()*3),adOpen=false;
-const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id), results=$("results"),status=$("status"),audio=$("audioPlayer");
+let queue=[],finished=0,nextAdAt=3+Math.floor(Math.random()*3),adOpen=false,searchToken=0;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const artwork=t=>t.artwork?.["480x480"]||t.artwork?.["1000x1000"]||t.artwork?.["150x150"]||t.user?.profile_picture?.["480x480"]||"";
-const duration=t=>{const n=Number(t.duration)||0;if(!n)return "";return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
-function updateQueue(){ $("queueCount").textContent="Queue: "+queue.length+" track"+(queue.length===1?"":"s"); }
-function showAd(){if(adOpen)return;adOpen=true;$("adBreak").classList.add("show");$("continueBtn").focus();}
-function trackCompleted(){if(adOpen)return;finished++;if(finished>=nextAdAt)showAd();}
-async function playTrack(track){
- if(!track?.id){status.textContent="This track is missing a playable ID.";return;}
- if(track.is_streamable===false){status.textContent="That track is not available to stream. Choose another result.";return;}
- playing=track;
- $("currentArtwork").src=artwork(track)||"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
- $("currentTitle").textContent=track.title||"Untitled track";
- $("currentArtist").textContent=track.user?.name||track.artist_name||"Unknown artist";
- status.textContent="Getting audio stream: "+(track.title||"selected track");
- audio.pause();
- audio.removeAttribute("src");
+const duration=t=>{const n=Number(t.duration)||0;return n?Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):""};
+function updateQueue(){$("queueCount").textContent="Queue: "+queue.length+" track"+(queue.length===1?"":"s")}
+function showAd(){if(adOpen)return;adOpen=true;$("adBreak").classList.add("show");$("continueBtn").focus()}
+function completed(){if(adOpen)return;if(++finished>=nextAdAt)showAd()}
+async function playTrack(t){
+ if(!t?.id){status.textContent="This track is missing a playable ID.";return}
+ $("currentArtwork").src=t.artwork||artwork(t)||"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+ $("currentTitle").textContent=t.title||"Untitled track";
+ $("currentArtist").textContent=(t.artist||t.user?.name||t.artist_name||"Unknown artist")+" · "+t.source;
+ status.textContent="Loading from "+t.source+"…";audio.pause();audio.removeAttribute("src");audio.load();
+ audio.src=t.source==="Audius"?API+"/tracks/"+encodeURIComponent(t.id)+"/stream?app_name="+encodeURIComponent(APP_NAME):t.streamUrl;
  audio.load();
- try{
-  const streamEndpoint=API+"/tracks/"+encodeURIComponent(track.id)+"/stream?no_redirect=true&app_name="+encodeURIComponent(APP_NAME);
-  const response=await fetch(streamEndpoint,{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("Audius stream request returned HTTP "+response.status+".");
-  const payload=await response.json();
-  const streamUrl=typeof payload.data==="string"?payload.data:payload.data?.url;
-  if(!streamUrl||!/^https?:\/\//i.test(streamUrl))throw new Error("Audius did not return a playable audio URL for this track.");
-  audio.src=streamUrl;
-  audio.load();
-  status.textContent="Stream loaded. Press PLAY if it doesn't start automatically.";
-  try{await audio.play();status.textContent="Playing: "+(track.title||"selected track");}
-  catch(playError){status.textContent="Stream loaded. Press PLAY in the audio controls to start it.";}
- }catch(err){
-  status.textContent=(err?.message||"Could not load this track.")+" Try another result.";
- }
+ try{await audio.play();status.textContent="Playing: "+(t.title||"selected track")+" · "+t.source}
+ catch(e){status.textContent="Track loaded from "+t.source+". Press PLAY in the audio controls if it did not start."}
 }
-function addQueue(track){queue.push(track);updateQueue();status.textContent="Added to queue: "+(track.title||"Untitled track");}
+function addQueue(t){queue.push(t);updateQueue();status.textContent="Added to queue: "+(t.title||"Untitled track")}
 function renderTracks(tracks){
  results.replaceChildren();
- if(!tracks.length){results.innerHTML='<div class="empty">No tracks found. Try another search.</div>';return;}
- tracks.slice(0,25).forEach(track=>{
+ if(!tracks.length){results.innerHTML='<div class="empty">No tracks found. Try another search.</div>';return}
+ tracks.slice(0,100).forEach(t=>{
   const card=document.createElement("article");card.className="track";
-  const cover=artwork(track);
-  card.innerHTML='<img loading="lazy" alt="" src="'+escapeHTML(cover)+'"><div class="name">'+escapeHTML(track.title||"Untitled track")+'</div><div class="artist">'+escapeHTML(track.user?.name||track.artist_name||"Unknown artist")+'</div><div class="meta">'+escapeHTML(track.genre||"Independent music")+(duration(track)?" · "+duration(track):"")+'</div><div class="track-actions"><button type="button" data-play>▶ PLAY</button><button type="button" data-queue>＋ QUEUE</button></div>';
-  card.querySelector("[data-play]").addEventListener("click",()=>playTrack(track));
-  card.querySelector("[data-queue]").addEventListener("click",()=>addQueue(track));
-  const img=card.querySelector("img");img.addEventListener("error",()=>{img.style.visibility="hidden";});
-  results.append(card);
- });
+  card.innerHTML='<img loading="lazy" alt="" src="'+esc(t.artwork||artwork(t)||"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=")+'"><div class="name">'+esc(t.title||"Untitled track")+'</div><div class="artist">'+esc(t.artist||t.user?.name||t.artist_name||"Unknown artist")+'</div><div class="meta"><strong>'+esc(t.source)+'</strong> · '+esc(t.genre||t.licenseLabel||"Music")+(duration(t)?" · "+duration(t):"")+'</div><div class="track-actions"><button type="button" data-play>▶ PLAY</button><button type="button" data-queue>＋ QUEUE</button></div>';
+  card.querySelector("[data-play]").addEventListener("click",()=>playTrack(t));
+  card.querySelector("[data-queue]").addEventListener("click",()=>addQueue(t));
+  card.querySelector("img").addEventListener("error",e=>{e.currentTarget.style.visibility="hidden"});
+  results.append(card)
+ })
 }
-async function searchTracks(query){
- const button=$("searchButton");button.disabled=true;button.textContent="SEARCHING…";status.textContent="Searching Audius…";
- results.innerHTML='<div class="empty">Finding tracks…</div>';
- try{
-  const url=API+"/tracks/search?query="+encodeURIComponent(query)+"&limit=25&offset=0&sort_method=relevant&app_name="+encodeURIComponent(APP_NAME);
-  const response=await fetch(url,{headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("Audius returned HTTP "+response.status+". Please try again in a moment.");
-  const payload=await response.json();
-  const tracks=Array.isArray(payload.data)?payload.data:[];
-  renderTracks(tracks);
-  status.textContent=tracks.length+" track"+(tracks.length===1?"":"s")+" found for “"+query+"”.";
- }catch(err){results.innerHTML='<div class="empty">Search could not connect. '+escapeHTML(err.message)+' Check your connection and try again.</div>';status.textContent="Search unavailable right now.";}
- finally{button.disabled=false;button.textContent="SEARCH MUSIC";}
+function allowedLicense(u){
+ const s=String(u||"").toLowerCase();
+ if(!s||s.includes("by-nc")||s.includes("by-nd")||s.includes("sampling")||s.includes("allrightsreserved"))return false;
+ return s.includes("creativecommons.org/licenses/by/")||s.includes("creativecommons.org/licenses/by-sa/")||s.includes("creativecommons.org/publicdomain/zero/")||s.includes("creativecommons.org/publicdomain/mark/")||s.includes("creativecommons.org/licenses/zero/")||s.includes("creativecommons.org/licenses/publicdomain/")
 }
-$("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=$("searchQuery").value.trim();if(q)searchTracks(q);});
-audio.addEventListener("error",()=>{
- const code=audio.error?.code;
- const reason=code===2?"Network connection interrupted.":code===3?"The audio format could not be decoded.":code===4?"Audius did not provide a playable stream for this track.":"The track could not be played.";
- status.textContent=reason+" Try another track.";
-});
-audio.addEventListener("ended",()=>{
- trackCompleted();
- if(queue.length&&!adOpen){const next=queue.shift();updateQueue();playTrack(next);}
-});
-$("clearQueue").addEventListener("click",()=>{queue=[];updateQueue();status.textContent="Queue cleared.";});
-$("continueBtn").addEventListener("click",()=>{adOpen=false;finished=0;nextAdAt=3+Math.floor(Math.random()*3);$("adBreak").classList.remove("show");if(queue.length){const next=queue.shift();updateQueue();playTrack(next);}});
-updateQueue();
-})();
-</script></body></html>
+function licenseName(u){const s=String(u||"").toLowerCase();return s.includes("publicdomain")||s.includes("/zero/")?"Public domain / CC0":s.includes("by-sa")?"CC BY-SA":"CC BY"}
+async function searchAudius(q){
+ const u=API+"/tracks/search?query="+encodeURIComponent(q)+"&limit=50&offset=0&sort_method=relevant&app_name="+encodeURIComponent(APP_NAME);
+ const r=await fetch(u,{headers:{Accept:"application/json"}});if(!r.ok)throw Error("Audius search HTTP "+r.status);
+ const p=await r.json();return (Array.isArray(p.data)?p.data:[]).map(t=>({...t,source:"Audius",artist:t.user?.name||t.artist_name||"Unknown artist"}))
+}
+async function searchArchive(q){
+ const safe=q.replace(/["\\]/g," ");
+ const lucene='mediatype:audio AND licenseurl:* AND (title:"'+safe+'" OR creator:"'+safe+'")';
+ const params=new URLSearchParams({q:lucene,rows:"50",page:"1",output:"json"});
+ ["identifier","title","creator","licenseurl"].forEach(v=>params.append("fl[]",v));
+ const r=await fetch("https://archive.org/advancedsearch.php?"+params.toString(),{headers:{Accept:"application/json"}});
+ if(!r.ok)throw Error("Internet Archive search HTTP "+r.status);
+ const p=await r.json(),docs=p.response?.docs||[];
+ const settled=await Promise.allSettled(docs.map(async item=>{
+  const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(item.identifier),{headers:{Accept:"application/json"}});
+  if(!mr.ok)throw Error("Metadata unavailable");
+  const meta=await mr.json(),license=meta.metadata?.licenseurl||item.licenseurl||"";
+  if(!allowedLicense(license))return null;
+  const files=(meta.files||[]).filter(f=>/\.(mp3|ogg|oga|flac|wav|m4a|opus)$/i.test(f.name||"")&&!/thumb|spectrogram/i.test(f.name||""));
+  files.sort((a,b)=>{const rank=f=>/\.mp3$/i.test(f.name)?0:/\.ogg$/i.test(f.name)?1:/\.m4a$/i.test(f.name)?2:/\.flac$/i.test(f.name)?3:4;return rank(a)-rank(b)});
+  if(!files.length)return null;
+  const file=files[0],id=item.identifier;
+  return {id:"ia:"+id+":"+file.name,title:meta.metadata?.title||item.title||id,artist:meta.metadata?.creator||item.creator||"Internet Archive contributor",source:"Internet Archive",streamUrl:"https://archive.org/download/"+encodeURIComponent(id)+"/"+file.name.split("/").map(encodeURIComponent).join("/"),licenseLabel:licenseName(license),licenseUrl:license}
+ }));
+ return settled.filter(x=>x.status==="fulfilled"&&x.value).map(x=>x.value)
+}
+async function searchTracks(q){
+ const token=++searchToken,b=$("searchButton");b.disabled=true;b.textContent="SEARCHING…";
+ status.textContent="Searching Audius and Internet Archive…";
+ results.innerHTML='<div class="empty">Searching both catalogs and checking Internet Archive license information…</div>';
+ const out=await Promise.allSettled([searchAudius(q),searchArchive(q)]);if(token!==searchToken)return;
+ const a=out[0].status==="fulfilled"?out[0].value:[],i=out[1].status==="fulfilled"?out[1].value:[];
+ const all=[...a,...i].slice(0,100);renderTracks(all);
+ status.textContent=all.length+" results for “"+q+"” · "+a.length+" Audius · "+i.length+" Internet Archive"+(out.some(x=>x.status==="rejected")?" · A source was unavailable":"")+".";
+ b.disabled=false;b.textContent="SEARCH MUSIC"
+}
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=$("searchQuery").value.trim();if(q)searchTracks(q)});
+audio.addEventListener("error",()=>{const c=audio.error?.code;status.textContent=(c===2?"Network connection interrupted.":c===3?"Audio format could not be decoded.":"The selected provider could not play this track.")+" Try another result."});
+audio.addEventListener("ended",()=>{completed();if(queue.length&&!adOpen){const t=queue.shift();updateQueue();playTrack(t)}});
+$("clearQueue").addEventListener("click",()=>{queue=[];updateQueue();status.textContent="Queue cleared."});
+$("continueBtn").addEventListener("click",()=>{adOpen=false;finished=0;nextAdAt=3+Math.floor(Math.random()*3);$("adBreak").classList.remove("show");if(queue.length){const t=queue.shift();updateQueue();playTrack(t)}});
+updateQueue()
+})();</script></body></html>
