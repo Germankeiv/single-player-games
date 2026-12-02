@@ -274,7 +274,7 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
   <div class="arc-setting"><label for="arcTheme">BACKGROUND APPEARANCE</label><select id="arcTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="midnight">Midnight</option><option value="space">Deep Space</option></select></div>
   <div class="arc-setting"><label for="arcMusicVol">BACKGROUND MUSIC <output id="arcMusicValue">45%</output></label><input id="arcMusicVol" type="range" min="0" max="100" step="1" value="45"></div>
   <div class="arc-setting"><label for="arcSfxVol">GAME SOUND EFFECTS <output id="arcSfxValue">65%</output></label><input id="arcSfxVol" type="range" min="0" max="100" step="1" value="65"></div>
-  <div class="arc-setting"><div id="arcNowPlaying">Music will begin after your first click or keypress.</div><p style="margin-bottom:0">There are 100 lobby variations, 10 original tracks for each game, and one very rare cosmic track.</p></div>
+  <div class="arc-setting"><label style="display:flex;align-items:center;gap:10px"><input id="arcKeepAwake" type="checkbox" style="width:18px;height:18px"> KEEP SCREEN AWAKE <output id="arcWakeStatus">OFF</output></label><p style="margin-bottom:0">Keeps the screen from dimming while this page is open, when supported.</p></div><div class="arc-setting"><div id="arcNowPlaying">Music will attempt to start when the page opens; your browser may require one click.</div><p style="margin-bottom:0">300 original generated holiday tracks plus 12 additional Christmas recordings.</p></div>
   <div class="arc-settings-actions"><button type="button" id="arcSettingsClose">DONE</button></div>
  </section>
 </div>
@@ -282,11 +282,11 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
 (()=> {
  const SITE="solo", PAGE="lobby", SOLO=SITE==="solo", LOBBY=PAGE==="lobby";
  const STORE=SITE==="solo"?"soloArcadeSettingsV3":"partyArcadeSettingsV3";
- const defaults={theme:"dark",music:45,sfx:65};
+ const defaults={theme:"dark",music:45,sfx:65,keepAwake:false};
  let prefs={...defaults};try{prefs={...prefs,...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch(e){}
  const $=id=>document.getElementById(id);
  const overlay=$("arcadeSettingsOverlay"),theme=$("arcTheme"),musicSlider=$("arcMusicVol"),sfxSlider=$("arcSfxVol");
- const musicOut=$("arcMusicValue"),sfxOut=$("arcSfxValue"),now=$("arcNowPlaying");
+ const musicOut=$("arcMusicValue"),sfxOut=$("arcSfxValue"),now=$("arcNowPlaying"),keepAwakeInput=$("arcKeepAwake"),wakeStatus=$("arcWakeStatus");
  const settingsBtn=document.createElement("button");settingsBtn.id="arcadeSettingsButton";settingsBtn.type="button";settingsBtn.textContent="⚙ SETTINGS";settingsBtn.setAttribute("aria-label","Open settings");settingsBtn.style.setProperty("left","auto","important");settingsBtn.style.setProperty("right","16px","important");settingsBtn.style.setProperty("bottom","16px","important");document.body.append(settingsBtn);
  const musicPopup=document.createElement("aside");
  musicPopup.id="xmasMusicPopup";
@@ -305,20 +305,15 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
  const xmpTitle=musicPopup.querySelector("#xmpTitle"),xmpPause=musicPopup.querySelector("#xmpPause"),xmpProgress=musicPopup.querySelector("#xmpProgress"),xmpElapsed=musicPopup.querySelector("#xmpElapsed"),xmpDuration=musicPopup.querySelector("#xmpDuration");
  function xmpTime(value){if(!Number.isFinite(value)||value<0)return"0:00";const m=Math.floor(value/60),s=Math.floor(value%60);return m+":"+String(s).padStart(2,"0")}
  function syncMusicPopup(){
-  const duration=holidayAudio&&Number.isFinite(holidayAudio.duration)?holidayAudio.duration:0;
-  const current=holidayAudio&&Number.isFinite(holidayAudio.currentTime)?holidayAudio.currentTime:0;
+  const generated=track&&!Array.isArray(track),duration=generated?track.notes.length*track.tempo/1000:(holidayAudio&&Number.isFinite(holidayAudio.duration)?holidayAudio.duration:0),current=generated?step*track.tempo/1000:(holidayAudio&&Number.isFinite(holidayAudio.currentTime)?holidayAudio.currentTime:0);
   musicPopup.hidden=musicPopupHidden||!track||prefs.music===0;musicToggle.hidden=!musicPopupHidden||!track||prefs.music===0;
-  xmpTitle.textContent=track&&track[0]?track[0]:"Christmas music";
-  xmpElapsed.textContent=xmpTime(current);xmpDuration.textContent=xmpTime(duration);
-  xmpProgress.max=duration||100;xmpProgress.value=duration?Math.min(current,duration):0;
-  xmpPause.textContent=holidayAudio&&!holidayAudio.paused?"Ⅱ":"▶";
-  xmpPause.setAttribute("aria-label",holidayAudio&&!holidayAudio.paused?"Pause music":"Resume music");
+  xmpTitle.textContent=generated?track.label:(track&&track[0]?track[0]:"Christmas music");xmpElapsed.textContent=xmpTime(current);xmpDuration.textContent=xmpTime(duration);xmpProgress.max=duration||100;xmpProgress.value=duration?Math.min(current,duration):0;xmpPause.textContent=playing?"Ⅱ":"▶";xmpPause.setAttribute("aria-label",playing?"Pause music":"Resume music");
  }
  musicPopup.addEventListener("click",e=>e.stopPropagation());
  musicPopup.querySelector("#xmpPrevious").addEventListener("click",()=>previousTrack());
  musicPopup.querySelector("#xmpNext").addEventListener("click",()=>nextTrack());
- xmpPause.addEventListener("click",()=>toggleMusicPause());
- xmpProgress.addEventListener("input",()=>{if(holidayAudio&&Number.isFinite(holidayAudio.duration)&&holidayAudio.duration>0)holidayAudio.currentTime=Number(xmpProgress.value)});
+ xmpPause.addEventListener("click",()=>{if(!unlocked)unlock();toggleMusicPause()});
+ xmpProgress.addEventListener("input",()=>{if(track&&!Array.isArray(track)){step=Math.max(0,Math.min(track.notes.length-1,Math.floor(Number(xmpProgress.value)/Math.max(1,Number(xmpProgress.max))*track.notes.length)));syncMusicPopup()}else if(holidayAudio&&Number.isFinite(holidayAudio.duration)&&holidayAudio.duration>0)holidayAudio.currentTime=Number(xmpProgress.value)});
 
  function save(){try{localStorage.setItem(STORE,JSON.stringify(prefs))}catch(e){}}
  function applyTheme(){document.body.dataset.arcadeTheme=prefs.theme;theme.value=prefs.theme}
@@ -330,7 +325,14 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
  musicSlider.oninput=()=>{prefs.music=Number(musicSlider.value);applyVolumes();save();if(prefs.music===0)stopMusic();else if(unlocked&&!playing)playMusic(currentMode(),true)};
  sfxSlider.oninput=()=>{prefs.sfx=Number(sfxSlider.value);applyVolumes();save()};
  applyTheme();
- let ctx=null,musicBus=null,sfxBus=null,master=null,unlocked=false,playing=false,timer=null,step=0,track=null,mode="",lastSfx=0;
+ let ctx=null,musicBus=null,sfxBus=null,master=null,unlocked=false,playing=false,timer=null,step=0,track=null,mode="",lastSfx=0,wakeLock=null,wakeRequested=false;
+ async function setKeepAwake(enabled){
+ prefs.keepAwake=!!enabled;wakeRequested=!!enabled;save();
+ if(!enabled){if(wakeLock){try{await wakeLock.release()}catch(e){}wakeLock=null}wakeStatus.textContent="OFF";return}
+ if(!("wakeLock" in navigator)){wakeStatus.textContent="NOT SUPPORTED";return}if(wakeLock){wakeStatus.textContent="ACTIVE";return}
+ try{wakeLock=await navigator.wakeLock.request("screen");wakeStatus.textContent="ACTIVE";wakeLock.addEventListener("release",()=>{wakeLock=null;wakeStatus.textContent=prefs.keepAwake?"PAUSED":"OFF"})}catch(e){wakeStatus.textContent="UNAVAILABLE"}
+ }
+ keepAwakeInput.checked=!!prefs.keepAwake;wakeRequested=!!prefs.keepAwake;keepAwakeInput.addEventListener("change",()=>setKeepAwake(keepAwakeInput.checked));if(prefs.keepAwake)wakeStatus.textContent="TAP TO ENABLE";
  function audio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!ctx){ctx=new AC();master=ctx.createGain();musicBus=ctx.createGain();sfxBus=ctx.createGain();musicBus.connect(master);sfxBus.connect(master);master.connect(ctx.destination);applyVolumes()}if(ctx.state==="suspended")ctx.resume();return ctx}
  function seeded(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
  const gameNames={balloon:"Balloon Guardian",dodge:"Dodge Zone",target:"Target Rush",memory:"Memory Match",tower:"Tower Builder",maze:"Maze Escape",reaction:"Reaction Rush",meteor:"Meteor Survival",imposter:"Imposter",charades:"Charades Rush","most-likely":"Most Likely To","this-or-that":"This or That"};
@@ -347,7 +349,7 @@ body[data-arcade-theme="space"]:before{opacity:.55!important}
  function holidayLyrics(i,subject){const a=i%10,b=Math.floor(i/3)%10,c=(i*7+2)%10,d=(i*3+5)%10;return [holidayOpen[a]+" "+holidayMiddle[b],subject+" is glowing, "+holidayMiddle[c],holidayOpen[d]+" "+holidayMiddle[(a+c)%10],holidayEnd[(b+d)%10]].join("\n")}
  function holidayTrack(seed,label,p,index,subject){const t=makeTrack(seed,label,p);t.lyrics=holidayLyrics(index,subject);t.singerStyle=index%6;return t}
  const holidayLobbySeed=SOLO?82000:93000;
- const holidayLobbyTracks=Array.from({length:40},(_,i)=>{const p=lobbyGenres[i%lobbyGenres.length],brand=SOLO?"Solo Arcade":"Party Arcade";return holidayTrack(holidayLobbySeed+i,holidayTitles[i]+" · "+brand,p,i,brand)});
+ const holidayLobbyTracks=Array.from({length:300},(_,i)=>{const p=lobbyGenres[i%lobbyGenres.length],brand=SOLO?"Solo Arcade":"Party Arcade";return holidayTrack(holidayLobbySeed+i,holidayTitles[i%holidayTitles.length]+" · "+brand+" Mix "+String(i+1).padStart(3,"0"),p,i,brand)});
  const lobbyTracks=holidayLobbyTracks;
  Object.keys(gameProfiles).forEach((id,i)=>{const p=gameProfiles[id];gameTrackSets[id]=Array.from({length:10},(_,n)=>holidayTrack(120000+i*211+n*19,holidayTitles[(i*3+n+8)%holidayTitles.length]+" · "+gameNames[id],p,i*10+n,gameNames[id]))});
  let voiceCycle=0;
@@ -405,25 +407,33 @@ const SOLO_XMAS_LOBBY=[0,1,2,3,9,10,11,4,5,6];
 const PARTY_XMAS_LOBBY=[4,5,6,7,8,10,11,0,2,9];
 const XMAS_GAME_ORDER={balloon:[0,9,1,2,3,10,11,4,5,6,7,8],dodge:[7,6,2,0,5,9,1,10,11,3,4,8],target:[0,2,7,9,5,1,6,8,10,11,3,4],memory:[3,10,11,8,4,5,1,2,6,7,9,0],tower:[5,0,2,9,7,6,1,4,8,10,11,3],maze:[6,7,3,8,11,5,10,4,2,1,9,0],reaction:[0,2,9,7,5,1,6,10,4,8,11,3],meteor:[7,6,5,9,0,2,1,8,11,10,4,3],imposter:[4,10,0,2,5,9,11,1,7,6,3,8],charades:[9,0,2,4,10,1,5,8,11,6,7,3],most:[5,1,9,0,2,10,4,7,8,11,3,6],this:[2,0,4,9,1,5,10,8,7,11,6,3]};
 let holidayAudio=null,holidayAudioLast=-1,currentPlaylist=[],playlistPosition=-1;
-function getHolidayPlaylist(which){if(which==="lobby")return SOLO?SOLO_XMAS_LOBBY:PARTY_XMAS_LOBBY;return XMAS_GAME_ORDER[which]||XMAS_GAME_ORDER[PAGE]||SOLO_XMAS_LOBBY}
-function stopMusic(){if(timer){clearInterval(timer);timer=null}if(holidayAudio){holidayAudio.pause();holidayAudio.currentTime=0}playing=false;syncMusicPopup()}
+function getHolidayPlaylist(which){return Array.from({length:312},(_,i)=>i)}
+function stopMusic(){if(timer){clearInterval(timer);timer=null}if(holidayAudio){holidayAudio.pause();holidayAudio.currentTime=0}if(window.speechSynthesis)window.speechSynthesis.cancel();playing=false;syncMusicPopup()}
+function beginGeneratedTrack(t,resume=false){
+ if(!ctx||!t||track!==t)return;if(timer){clearInterval(timer);timer=null}if(!resume)step=0;playing=true;
+ if(!resume)singHoliday(t);else if(window.speechSynthesis)window.speechSynthesis.resume();
+ timer=setInterval(()=>{if(!playing||track!==t)return;if(step>=t.notes.length){nextTrack();return}musicStep();syncMusicPopup()},t.tempo);syncMusicPopup();
+}
+function startGeneratedTrack(t,resume=false){
+ const c=audio();if(!c)return;if(c.state==="running"){beginGeneratedTrack(t,resume);return}
+ c.resume().then(()=>{if(unlocked&&track===t)beginGeneratedTrack(t,resume)}).catch(()=>{playing=false;now.textContent="TAP PLAY OR CLICK THE PAGE TO START MUSIC";syncMusicPopup()});
+}
 function playPlaylistPosition(position){
- if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode);
- playlistPosition=(position+currentPlaylist.length)%currentPlaylist.length;
- const pick=currentPlaylist[playlistPosition];holidayAudioLast=pick;track=REAL_XMAS_TRACKS[pick];
- now.textContent="NOW PLAYING · "+track[0]+" · INSTRUMENTAL CHRISTMAS";
- syncMusicPopup();
- if(!unlocked||prefs.music===0)return;
+ if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode);playlistPosition=(position+currentPlaylist.length)%currentPlaylist.length;
+ const pick=currentPlaylist[playlistPosition];holidayAudioLast=pick;
+ if(pick<300){track=holidayLobbyTracks[pick];now.textContent="NOW PLAYING · "+track.label+" · ORIGINAL HOLIDAY MIX";if(holidayAudio){holidayAudio.pause();holidayAudio.currentTime=0}syncMusicPopup();if(unlocked&&prefs.music>0)startGeneratedTrack(track);return}
+ track=REAL_XMAS_TRACKS[pick-300];now.textContent="NOW PLAYING · "+track[0]+" · INSTRUMENTAL CHRISTMAS";syncMusicPopup();if(!unlocked||prefs.music===0)return;
+ if(timer){clearInterval(timer);timer=null}if(window.speechSynthesis)window.speechSynthesis.cancel();
  if(!holidayAudio){holidayAudio=new Audio();holidayAudio.preload="none";holidayAudio.addEventListener("ended",()=>{if(unlocked&&prefs.music>0)nextTrack()});holidayAudio.addEventListener("timeupdate",syncMusicPopup);holidayAudio.addEventListener("loadedmetadata",syncMusicPopup);holidayAudio.addEventListener("play",()=>{playing=true;syncMusicPopup()});holidayAudio.addEventListener("pause",()=>{playing=false;syncMusicPopup()});holidayAudio.addEventListener("error",()=>{playing=false;now.textContent="THIS TRACK COULD NOT LOAD";syncMusicPopup()})}
- holidayAudio.src=track[1];holidayAudio.volume=Math.max(0,Math.min(1,prefs.music/100));holidayAudio.load();
- const start=holidayAudio.play();if(start&&start.then)start.then(()=>{playing=true;syncMusicPopup()}).catch(()=>{playing=false;now.textContent="TAP PLAY TO START CHRISTMAS MUSIC";syncMusicPopup()});else{playing=true;syncMusicPopup()}
+ holidayAudio.src=track[1];holidayAudio.volume=Math.max(0,Math.min(1,prefs.music/100));holidayAudio.load();const start=holidayAudio.play();if(start&&start.then)start.then(()=>{playing=true;syncMusicPopup()}).catch(()=>{playing=false;now.textContent="TAP PLAY TO START CHRISTMAS MUSIC";syncMusicPopup()});else{playing=true;syncMusicPopup()}
 }
 function nextTrack(){if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode||currentMode());playPlaylistPosition(playlistPosition<0?0:playlistPosition+1)}
-function previousTrack(){if(holidayAudio&&holidayAudio.currentTime>3){holidayAudio.currentTime=0;syncMusicPopup();return}if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode||currentMode());playPlaylistPosition(playlistPosition<0?0:playlistPosition-1)}
+function previousTrack(){if(track&&!Array.isArray(track)&&step*track.tempo/1000>3){step=0;if(window.speechSynthesis)window.speechSynthesis.cancel();singHoliday(track);syncMusicPopup();return}if(holidayAudio&&holidayAudio.currentTime>3){holidayAudio.currentTime=0;syncMusicPopup();return}if(!currentPlaylist.length)currentPlaylist=getHolidayPlaylist(mode||currentMode());playPlaylistPosition(playlistPosition<0?0:playlistPosition-1)}
 function toggleMusicPause(){
- if(!holidayAudio||!track){if(unlocked&&prefs.music>0)playMusic(mode||currentMode(),true);return}
- if(holidayAudio.paused){const p=holidayAudio.play();if(p&&p.then)p.then(()=>{playing=true;syncMusicPopup()}).catch(()=>{playing=false;syncMusicPopup()})}
- else holidayAudio.pause();
+ if(!unlocked){unlock();return}
+ if(track&&!Array.isArray(track)){if(playing){playing=false;if(timer){clearInterval(timer);timer=null}if(window.speechSynthesis)window.speechSynthesis.pause();syncMusicPopup()}else startGeneratedTrack(track,true);return}
+ if(!holidayAudio||!track){if(prefs.music>0)playMusic(mode||currentMode(),true);return}
+ if(holidayAudio.paused){const p=holidayAudio.play();if(p&&p.then)p.then(()=>{playing=true;syncMusicPopup()}).catch(()=>{playing=false;syncMusicPopup()})}else holidayAudio.pause();
 }
 function playMusic(nextMode,force=false){
  if(prefs.music===0){stopMusic();return}
@@ -435,9 +445,10 @@ function playMusic(nextMode,force=false){
 }
 
  function currentMode(){if(SOLO){const v=$("gameView");if(v&&v.classList.contains("show"))return window.__soloCurrentGame||"balloon";return"lobby"}return LOBBY?"lobby":PAGE}
- function unlock(){if(unlocked)return;unlocked=true;audio();playMusic(currentMode(),true)}
+ function unlock(){if(unlocked){if(prefs.keepAwake&&!wakeLock)setKeepAwake(true);return}unlocked=true;audio();playMusic(currentMode(),true);if(prefs.keepAwake)setKeepAwake(true)}
+ window.addEventListener("load",()=>{if(prefs.music<=0)return;audio();mode=currentMode();currentPlaylist=getHolidayPlaylist(mode);playPlaylistPosition(Math.floor(Math.random()*currentPlaylist.length));if(ctx&&ctx.state==="running"){unlocked=true;if(track&&!Array.isArray(track))startGeneratedTrack(track);else if(track&&Array.isArray(track))playPlaylistPosition(playlistPosition)}else{now.textContent="MUSIC READY · CLICK OR TAP ONCE IF YOUR BROWSER BLOCKS AUTOPLAY"}});
  document.addEventListener("pointerdown",unlock,{once:true,passive:true});document.addEventListener("keydown",unlock,{once:true});
- document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMusic();else if(unlocked)playMusic(currentMode(),true)});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){stopMusic();if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}}else{if(unlocked)playMusic(currentMode(),true);if(prefs.keepAwake&&wakeRequested)setKeepAwake(true)}});
  if(SOLO){const v=$("gameView");if(v)new MutationObserver(()=>{if(unlocked)playMusic(currentMode())}).observe(v,{attributes:true,attributeFilter:["class"]});const original=window.openGame;if(typeof original==="function"){window.openGame=function(id){window.__soloCurrentGame=id;return original.apply(this,arguments)}}}
  const sfxProfiles={
  balloon:{tap:[660,880],success:[784,988,1175],error:[240,180],move:[520],next:[523,659,784]},
