@@ -139,15 +139,25 @@ function makeMaze(n){
 function mazeGame(area){
  let level=1,n=19,map,player,moves=0,won=false,nextTimer=null,buildTimer=null,alive=true,raf=0,playerFrom=null,playerTo=null,playerMoveAt=0,mazeLayer=null,mode="classic",activeKey=null;
  const NORMAL_LAST=56,MEGA_COUNT=10,MEGA_SIZE=1038,portal={x:0,y:0};
+ const SAVE_PREFIX="soloArcadeMazeSaveV1_";
+ function encodeMap(bytes){let raw="";for(let i=0;i<bytes.length;i+=0x8000)raw+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(raw);}
+ function decodeMap(encoded,size){const raw=atob(encoded);if(raw.length!==size*size)return null;const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes;}
+ function readProgress(which){try{return JSON.parse(localStorage.getItem(SAVE_PREFIX+which+"_state")||"null")}catch(e){return null}}
+ function saveProgress(){if(!map||!player||mode==="menu")return;try{localStorage.setItem(SAVE_PREFIX+mode+"_state",JSON.stringify({level,n,x:player.x,y:player.y,moves,won,savedAt:Date.now()}));}catch(e){if(status)status.textContent="Browser storage is full; progress could not be saved.";}}
+ function saveMap(which,bytes){try{localStorage.setItem(SAVE_PREFIX+which+"_map",encodeMap(bytes));return true;}catch(e){if(status)status.textContent="Not enough browser storage to save this maze map.";return false;}}
+ function clearProgress(which){try{localStorage.removeItem(SAVE_PREFIX+which+"_state");localStorage.removeItem(SAVE_PREFIX+which+"_map");}catch(e){}}
+ function hasProgress(which){const p=readProgress(which);return !!(p&&p.level>=1&&p.level<=(which==="mega"?MEGA_COUNT:NORMAL_LAST));}
  function showModes(){
   if(activeKey)window.removeEventListener("keydown",activeKey);activeKey=null;
   mode="menu";
-  area.innerHTML='<div class="score">CHOOSE YOUR MAZE MODE</div><p class="instructions">Pick the challenge you want to play. Classic has 56 expanding mazes. Mega Maps is a separate set of 10 enormous 1038×1038 mazes.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:720px;margin:22px auto"><button class="game g6" id="classicMode" style="min-height:210px"><span class="num">56 LEVELS</span><div class="art"><span>🌀</span></div><h2>CLASSIC MAZES</h2><p>Start at 19×19 and grow by 2 cells each level, up to 129×129.</p><span class="play">PLAY CLASSIC →</span></button><button class="game g3" id="megaMode" style="min-height:210px"><span class="num">10 MEGA MAPS</span><div class="art"><span>🌌</span></div><h2>MEGA MAPS</h2><p>Ten giant mazes. Every map is exactly 1038×1038 cells.</p><span class="play">ENTER MEGA MODE →</span></button></div>';
+  const classicSaved=hasProgress("classic"),megaSaved=hasProgress("mega");
+  area.innerHTML='<div class="score">CHOOSE YOUR MAZE MODE</div><p class="instructions">Pick the challenge you want to play. Your maze layout, location, level, and move count save automatically on this device. Classic has 56 expanding mazes. Mega Maps is a separate set of 10 enormous 1038×1038 mazes.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:720px;margin:22px auto"><button class="game g6" id="classicMode" style="min-height:210px"><span class="num">'+(classicSaved?"SAVED PROGRESS":"56 LEVELS")+'</span><div class="art"><span>🌀</span></div><h2>CLASSIC MAZES</h2><p>'+(classicSaved?"Resume level "+readProgress("classic").level+" at your saved position.":"Start at 19×19 and grow by 2 cells each level, up to 129×129.")+'</p><span class="play">'+(classicSaved?"RESUME CLASSIC →":"PLAY CLASSIC →")+'</span></button><button class="game g3" id="megaMode" style="min-height:210px"><span class="num">'+(megaSaved?"SAVED PROGRESS":"10 MEGA MAPS")+'</span><div class="art"><span>🌌</span></div><h2>MEGA MAPS</h2><p>'+(megaSaved?"Resume Mega Map "+readProgress("mega").level+" at your saved position.":"Ten giant mazes. Every map is exactly 1038×1038 cells.")+'</p><span class="play">'+(megaSaved?"RESUME MEGA MAPS →":"ENTER MEGA MODE →")+'</span></button></div><div class="actions"><button class="secondary" id="clearMazeSaves">CLEAR SAVED MAZE PROGRESS</button></div><div class="status" id="mazeSaveStatus">'+(classicSaved||megaSaved?"Saved progress is available on this device.":"Progress will save automatically as you explore.")+'</div>';
   area.querySelector("#classicMode").onclick=()=>startMode("classic");
   area.querySelector("#megaMode").onclick=()=>startMode("mega");
+  area.querySelector("#clearMazeSaves").onclick=()=>{if(confirm("Clear all saved Classic and Mega Maze progress on this device?")){clearProgress("classic");clearProgress("mega");showModes();}};
  }
  function startMode(which){
-  mode=which;level=1;map=null;mazeLayer=null;moves=0;won=false;
+  mode=which;const saved=readProgress(which);const valid=saved&&saved.level>=1&&saved.level<=(which==="mega"?MEGA_COUNT:NORMAL_LAST)&&saved.n===(which==="mega"?MEGA_SIZE:Math.min(129,19+(saved.level-1)*2));level=valid?saved.level:1;map=null;mazeLayer=null;moves=valid?(saved.moves||0):0;won=!!(valid&&saved.won);
   area.innerHTML='<div class="score" id="scoreLine">LOADING MAZE...</div><p class="instructions" id="mazeInstructions">Use arrows/WASD or the direction pad to reach the gold portal.</p><div class="mazeWrap" id="mazeFullscreen"><canvas class="mazeCanvas" id="mazeCanvas" width="900" height="900" aria-label="Maze with player and exit"></canvas><div class="mazeTools"><label for="mazeZoom">ZOOM <output id="mazeZoomValue">1×</output></label><input id="mazeZoom" type="range" min="1" max="100" value="1" step="1" aria-label="Maze zoom level"><button class="secondary" id="mazeFullscreenBtn">⛶ FULLSCREEN</button></div><div class="mazeControls"><button class="secondary" data-dir="up">▲</button><button class="secondary" data-dir="left">◀</button><button class="secondary" data-dir="down">▼</button><button class="secondary" data-dir="right">▶</button></div></div><div class="actions"><button class="secondary" id="mazeModeMenu">← MAZE MODES</button></div><div class="status" id="mazeStatus">Preparing your maze...</div>';
   area.querySelector("#mazeModeMenu").onclick=()=>{clearTimeout(nextTimer);clearTimeout(buildTimer);showModes();};
   const c=area.querySelector("#mazeCanvas"),ctx=c.getContext("2d"),status=area.querySelector("#mazeStatus"),line=area.querySelector("#scoreLine");
@@ -166,13 +176,19 @@ function mazeGame(area){
    line.textContent=(isMega?"MEGA MAP "+level+" / 10":"CLASSIC MAZE "+level+" / 56")+" · "+n+"×"+n;
    buildTimer=setTimeout(()=>{
     if(!alive||mode==="menu")return;
-    map=makeMaze(n);player={x:1,y:1};moves=0;won=false;playerFrom={...player};playerTo={...player};playerMoveAt=performance.now();
+    const saved=readProgress(mode);let restored=false;
+    if(saved&&saved.level===level&&saved.n===n){
+     try{const encoded=localStorage.getItem(SAVE_PREFIX+mode+"_map");const restoredMap=encoded&&decodeMap(encoded,n);if(restoredMap){map=restoredMap;player={x:Math.max(1,Math.min(n-2,Number(saved.x)||1)),y:Math.max(1,Math.min(n-2,Number(saved.y)||1))};moves=Number(saved.moves)||0;won=!!saved.won;restored=true;}}catch(e){}
+    }
+    if(!restored){map=makeMaze(n);player={x:1,y:1};moves=0;won=false;saveMap(mode,map);}
+    playerFrom={...player};playerTo={...player};playerMoveAt=performance.now();
     mazeLayer=document.createElement("canvas");mazeLayer.width=c.width;mazeLayer.height=c.height;
     const mctx=mazeLayer.getContext("2d"),image=mctx.createImageData(c.width,c.height),data=image.data;
     for(let py=0;py<c.height;py++){const gy=Math.min(n-1,Math.floor(py*n/c.height));for(let px=0;px<c.width;px++){const gx=Math.min(n-1,Math.floor(px*n/c.width)),wall=map[gy*n+gx]===1,i=(py*c.width+px)*4;if(wall){data[i]=44;data[i+1]=87;data[i+2]=119;}else{const shade=((gx+gy)&1)?0:5;data[i]=10+shade;data[i+1]=28+shade;data[i+2]=47+shade;}data[i+3]=255;}}
     mctx.putImageData(image,0,0);draw(performance.now());
-    line.textContent=(isMega?"MEGA MAP "+level+" / 10":"CLASSIC MAZE "+level+" / 56")+" · "+n+"×"+n+" · MOVES: 0";
-    status.textContent="Find the gold portal at the opposite corner.";
+    line.textContent=(isMega?"MEGA MAP "+level+" / 10":"CLASSIC MAZE "+level+" / 56")+" · "+n+"×"+n+" · MOVES: "+moves;
+    status.textContent=restored?(won?"This maze was already cleared.":"Progress restored! Your saved position and maze have been loaded."):"Find the gold portal at the opposite corner.";
+    saveProgress();
    },30);
   }
   function draw(t=performance.now()){
@@ -212,8 +228,9 @@ function mazeGame(area){
    const nx=player.x+d[0],ny=player.y+d[1];if(nx<0||ny<0||nx>=n||ny>=n||map[ny*n+nx])return;
    playerFrom={...player};player={x:nx,y:ny};playerTo={...player};playerMoveAt=performance.now();moves++;
    line.textContent=(mode==="mega"?"MEGA MAP "+level+" / 10":"CLASSIC MAZE "+level+" / 56")+" · "+n+"×"+n+" · MOVES: "+moves;
+   saveProgress();
    if(nx===portal.x&&ny===portal.y){
-    won=true;line.textContent=(mode==="mega"?"MEGA MAP "+level+" CLEARED":"CLASSIC MAZE "+level+" CLEARED")+" · "+moves+" MOVES";
+    won=true;saveProgress();line.textContent=(mode==="mega"?"MEGA MAP "+level+" CLEARED":"CLASSIC MAZE "+level+" CLEARED")+" · "+moves+" MOVES";
     const finalLevel=mode==="mega"?level===MEGA_COUNT:level===NORMAL_LAST;
     status.textContent=finalLevel?(mode==="mega"?"ALL 10 MEGA MAPS COMPLETED!":"ALL 56 CLASSIC MAZES COMPLETED!"):"Portal reached! Loading next maze...";
     draw();
