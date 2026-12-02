@@ -29,7 +29,7 @@
 </main><footer class="foot">Music Lounge · Powered by the Audius API · <a href="mailto:germankeiv@gmail.com" style="color:#cceaff">SUPPORT</a></footer></div>
 <script>
 (()=> {
-const API="https://api.audius.co/v1";
+const API="https://api.audius.co/v1", APP_NAME="GermanKeivArcade";
 const $=id=>document.getElementById(id);
 const results=$("results"),status=$("status"),audio=$("audioPlayer");
 let queue=[],playing=null,finished=0,nextAdAt=3+Math.floor(Math.random()*3),adOpen=false;
@@ -41,12 +41,13 @@ function showAd(){if(adOpen)return;adOpen=true;$("adBreak").classList.add("show"
 function trackCompleted(){if(adOpen)return;finished++;if(finished>=nextAdAt)showAd();}
 function playTrack(track){
  if(!track?.id){status.textContent="This track is missing a playable ID.";return;}
+ if(track.is_streamable===false){status.textContent="That track is not available to stream. Choose another result.";return;}
  playing=track;
  $("currentArtwork").src=artwork(track)||"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
  $("currentTitle").textContent=track.title||"Untitled track";
  $("currentArtist").textContent=track.user?.name||track.artist_name||"Unknown artist";
  status.textContent="Loading: "+(track.title||"selected track");
- audio.src=API+"/tracks/"+encodeURIComponent(track.id)+"/stream";
+ audio.src=API+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(APP_NAME);
  audio.load();
  const p=audio.play();
  if(p&&p.then)p.then(()=>{status.textContent="Playing: "+(track.title||"selected track");}).catch(()=>{status.textContent="Press play in the player controls to start this track.";});
@@ -69,7 +70,7 @@ async function searchTracks(query){
  const button=$("searchButton");button.disabled=true;button.textContent="SEARCHING…";status.textContent="Searching Audius…";
  results.innerHTML='<div class="empty">Finding tracks…</div>';
  try{
-  const url=API+"/tracks/search?query="+encodeURIComponent(query)+"&limit=25&offset=0&sort_method=relevant";
+  const url=API+"/tracks/search?query="+encodeURIComponent(query)+"&limit=25&offset=0&sort_method=relevant&app_name="+encodeURIComponent(APP_NAME);
   const response=await fetch(url,{headers:{Accept:"application/json"}});
   if(!response.ok)throw new Error("Audius returned HTTP "+response.status+". Please try again in a moment.");
   const payload=await response.json();
@@ -80,6 +81,11 @@ async function searchTracks(query){
  finally{button.disabled=false;button.textContent="SEARCH MUSIC";}
 }
 $("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=$("searchQuery").value.trim();if(q)searchTracks(q);});
+audio.addEventListener("error",()=>{
+ const code=audio.error?.code;
+ const reason=code===2?"Network connection interrupted.":code===3?"The audio format could not be decoded.":code===4?"Audius did not provide a playable stream for this track.":"The track could not be played.";
+ status.textContent=reason+" Try another track.";
+});
 audio.addEventListener("ended",()=>{
  trackCompleted();
  if(queue.length&&!adOpen){const next=queue.shift();updateQueue();playTrack(next);}
