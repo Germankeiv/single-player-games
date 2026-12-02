@@ -42,7 +42,7 @@
 <div class="audio-wrap"><audio id="audioPlayer" controls preload="none"></audio><div class="queue-line"><span id="queueCount">Queue: 0 tracks</span><button class="btn" id="clearQueue" type="button">CLEAR QUEUE</button></div></div>
 </section>
 <div class="source-note">Music is streamed directly from Audius or Internet Archive. Internet Archive results are filtered for explicit CC BY, CC BY-SA, CC0, or public-domain license metadata; check each item’s rights details. GermanKeiv audio promotions appear after a random 2–5 songs. Skipping to another track counts the current song toward the ad break; no third-party ad slots are added.</div>
-<section class="ads" id="adBreak" aria-live="polite"><article class="ad"><small>GERMANKEIV AD · 01</small><h3>Game night instead?</h3><p>Grab your friends and try the party games together.</p><a href="https://germankeiv.github.io/imposter-party-edittion/">OPEN PARTY ARCADE ↗</a></article><article class="ad"><small>GERMANKEIV AD · 02</small><h3>Need a solo challenge?</h3><p>Eight arcade games are waiting. Beat your high score in Solo Arcade.</p><a href="https://germankeiv.github.io/single-player-games/">PLAY SOLO ARCADE ↗</a></article><div style="grid-column:1/-1;text-align:center"><button class="primary" id="continueBtn" type="button">CONTINUE LISTENING</button></div></section>
+<section class="ads" id="adBreak" aria-live="polite"><article class="ad"><small>GERMANKEIV AD · 01</small><h3>Game night instead?</h3><p>Grab your friends and try the party games together.</p><a href="https://germankeiv.github.io/imposter-party-edittion/">OPEN PARTY ARCADE ↗</a></article><article class="ad"><small>GERMANKEIV AD · 02</small><h3>Need a solo challenge?</h3><p>Eight arcade games are waiting. Beat your high score in Solo Arcade.</p><a href="https://germankeiv.github.io/single-player-games/">PLAY SOLO ARCADE ↗</a></article><div style="grid-column:1/-1;text-align:center"><button class="btn" id="replayAdBtn" type="button" onclick="playPromoAudio()">▶ PLAY AD AUDIO</button> <button class="primary" id="continueBtn" type="button">CONTINUE LISTENING</button></div></section>
 </main><footer class="foot">Music Lounge · Powered by the Audius API · <a href="music-credits.html" style="color:#cceaff">MUSIC TERMS & CREDITS</a> · <a href="mailto:germankeiv@gmail.com" style="color:#cceaff">SUPPORT</a></footer></div>
 <script>(()=> {
 const API="https://api.audius.co/v1", FALLBACK_API="https://discoveryprovider.audius.co/v1", APP_NAME="GermanKeivArcade";
@@ -61,7 +61,45 @@ const artwork=t=>{
 const duration=t=>{const n=Number(t.duration)||0;return n?Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):""};
 const placeholder="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 function updateQueue(){$("queueCount").textContent="Queue: "+queue.length+" track"+(queue.length===1?"":"s")}
-function showAd(){if(adOpen)return;adOpen=true;$("adBreak").classList.add("show");$("continueBtn").focus()}
+const promoLines=["Have you tried Solo Arcade yet?","If not, you're missing out! Play awesome games, explore massive mazes, beat challenges, and see how far you can get!","Look up in the top right and click Solo Arcade. Your next game is waiting!","Original audio by GermanKeiv Audio and Services. For permission to use audio from this site, contact germankeiv@gmail.com."];
+let promoContext=null,promoNodes=[];
+function stopPromoAudio(){
+ if("speechSynthesis" in window)window.speechSynthesis.cancel();
+ promoNodes.forEach(node=>{try{node.stop()}catch(e){}});
+ promoNodes=[];if(promoContext){try{promoContext.close()}catch(e){}promoContext=null}
+}
+function startPromoMusic(){
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ try{
+  promoContext=new AC();const ctx=promoContext;ctx.resume();
+  const master=ctx.createGain();master.gain.value=0.055;master.connect(ctx.destination);
+  const notes=[523.25,659.25,783.99,1046.5,783.99,659.25,587.33,698.46];
+  for(let i=0;i<128;i++){
+   const start=ctx.currentTime+i*0.22,osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type="triangle";osc.frequency.value=notes[i%notes.length];gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.16,start+0.018);gain.gain.exponentialRampToValueAtTime(0.0001,start+0.19);
+   osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+0.2);promoNodes.push(osc);
+  }
+  for(let i=0;i<32;i++){
+   const start=ctx.currentTime+i*0.88,osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type="sine";osc.frequency.setValueAtTime(95,start);osc.frequency.exponentialRampToValueAtTime(42,start+0.18);gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.5,start+0.008);gain.gain.exponentialRampToValueAtTime(0.0001,start+0.2);
+   osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+0.21);promoNodes.push(osc);
+  }
+ }catch(e){promoContext=null}
+}
+function playPromoAudio(){
+ stopPromoAudio();startPromoMusic();
+ if(!("speechSynthesis" in window)){status.textContent="This browser does not support spoken ad playback. The ad text is shown above.";return}
+ let index=0;
+ const speakNext=()=>{
+  if(!adOpen||index>=promoLines.length)return;
+  const u=new SpeechSynthesisUtterance(promoLines[index++]);u.rate=index===4?1.28:1.04;u.pitch=1.06;u.volume=1;
+  u.onend=()=>{if(index<promoLines.length)speakNext();else stopPromoAudio()};
+  u.onerror=()=>{if(index<promoLines.length)speakNext();else stopPromoAudio()};
+  window.speechSynthesis.speak(u);
+ };
+ speakNext();
+}
+function showAd(){if(adOpen)return;adOpen=true;audio.pause();$("adBreak").classList.add("show");playPromoAudio();$("continueBtn").focus()}
 function completed(){if(adOpen||currentTrackCounted)return;currentTrackCounted=true;if(++finished>=nextAdAt)showAd()}
 async function fetchTimed(url,options={},ms=12000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
@@ -230,7 +268,7 @@ audio.addEventListener("ended",()=>{
  });
 $("clearQueue").addEventListener("click",()=>{queue=[];updateQueue();status.textContent="Queue cleared."});
 $("continueBtn").addEventListener("click",()=>{
- adOpen=false;finished=0;nextAdAt=2+Math.floor(Math.random()*4);$("adBreak").classList.remove("show");
+ stopPromoAudio();adOpen=false;finished=0;nextAdAt=2+Math.floor(Math.random()*4);$("adBreak").classList.remove("show");
  if(queue.length){const t=queue.shift();updateQueue();playTrack(t)}
  else if(radioActive)refillRadio(true).catch(e=>{radioActive=false;$("radioStop").hidden=true;status.textContent="Radio paused: "+(e.message||"Unable to load more tracks.")})
  });
