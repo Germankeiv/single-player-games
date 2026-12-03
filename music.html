@@ -338,9 +338,9 @@ document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener(
  activeTab=button.dataset.tab;
  document.querySelectorAll("[data-tab]").forEach(tab=>{const on=tab===button;tab.classList.toggle("active",on);tab.setAttribute("aria-selected",String(on))});
  $("panel-search").hidden=activeTab!=="search";$("panel-radio").hidden=activeTab!=="radio";$("panel-genre").hidden=activeTab!=="genre";
- if(activeTab==="search"){if(lastSearchResults.length)renderTracks(lastSearchResults);else results.innerHTML='<div class="empty">Search for a song, artist, or genre to get started.</div>'}
- if(activeTab==="radio"){if(radioTracks.length)renderTracks(radioTracks);else results.innerHTML='<div class="empty">Press START RANDOM RADIO to let the music play.</div>'}
- if(activeTab==="genre"){if(genreTracks.length)renderTracks(genreTracks);else results.innerHTML='<div class="empty">Choose a genre and generate your 50-song mix.</div>'}
+ if(activeTab==="search"){if(lastSearchResults.length)renderTracks(filterLanguage(lastSearchResults));else results.innerHTML='<div class="empty">Search for a song, artist, or genre to get started.</div>'}
+ if(activeTab==="radio"){if(radioTracks.length)renderTracks(filterLanguage(radioTracks));else results.innerHTML='<div class="empty">Press START RANDOM RADIO to let the music play.</div>'}
+ if(activeTab==="genre"){if(genreTracks.length)renderTracks(filterLanguage(genreTracks));else results.innerHTML='<div class="empty">Choose a genre and generate your 50-song mix.</div>'}
  }));
  $("radioStart").addEventListener("click",startRadio);
  $("radioStop").addEventListener("click",stopRadio);
