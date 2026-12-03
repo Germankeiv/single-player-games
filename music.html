@@ -254,10 +254,10 @@ async function refillRadio(autoPlay=true){
  let picks=shuffleTracks(filterLanguage(await getTrendingTracks()));
  let fresh=picks.filter(t=>!radioSeen.has(String(t.id)));
  if(fresh.length<10){radioSeen.clear();fresh=picks}
- const batch=fresh.slice(0,50);
- if(!batch.length)throw Error("Audius did not return any streamable radio tracks.");
+ const batch=filterLanguage(fresh.slice(0,50));
+ if(!batch.length)throw Error("No tracks matched the selected language. Try another language or choose Any language.");
  batch.forEach(t=>radioSeen.add(String(t.id)));
- radioTracks=batch;queue=batch.slice(1);updateQueue();
+ radioTracks=picks;queue=batch.slice(1);updateQueue();
  if(activeTab==="radio")renderTracks(batch);
  if(autoPlay)await playTrack(batch[0]);
 }
@@ -274,9 +274,10 @@ function stopRadio(){
 async function generateGenreMix(){
  const genre=$("genreSelect").value,b=$("genreGenerate");b.disabled=true;b.textContent="BUILDING MIX…";
  try{
-  const picks=shuffleTracks(filterLanguage(await getTrendingTracks(genre))).slice(0,50);
-  if(!picks.length)throw Error("No streamable tracks were returned for this genre.");
-  radioActive=false;$("radioStop").hidden=true;genreTracks=picks;queue=picks.slice(1);updateQueue();
+  const allPicks=shuffleTracks(await getTrendingTracks(genre));
+  const picks=filterLanguage(allPicks).slice(0,50);
+  if(!picks.length)throw Error("No tracks matched the selected language for this genre. Try another language or choose Any language.");
+  radioActive=false;$("radioStop").hidden=true;genreTracks=allPicks;queue=picks.slice(1);updateQueue();
   renderTracks(picks);
   status.textContent="Generated a random "+picks.length+"-track "+genre+" mix. Playing the first track now.";
   await playTrack(picks[0]);
@@ -290,10 +291,11 @@ async function searchTracks(q){
  let audiusCount=0,archiveCount=0,archiveDone=false,errors=[],aResults=[],iResults=[];
  const paint=()=>{
   if(token!==searchToken)return;
-  const current=filterLanguage([...aResults,...iResults]);
+  const current=[...aResults,...iResults];
   lastSearchResults=current.slice(0,100);
-  if(activeTab==="search")renderTracks(lastSearchResults);
-  status.textContent=current.length+" results for “"+q+"” · "+audiusCount+" Audius · "+archiveCount+" Internet Archive"+(errors.length?" · "+errors.join("; "):"")+(archiveDone?"":" · Internet Archive still searching");
+  const visible=filterLanguage(lastSearchResults);
+  if(activeTab==="search")renderTracks(visible);
+  status.textContent=visible.length+" matching results for “"+q+"” · "+audiusCount+" Audius · "+archiveCount+" Internet Archive"+(errors.length?" · "+errors.join("; "):"")+(archiveDone?"":" · Internet Archive still searching");
  };
  const a=searchAudius(q).then(items=>{if(token!==searchToken)return;audiusCount=items.length;aResults=items;paint()}).catch(e=>{if(token!==searchToken)return;errors.push("Audius: "+(e.name==="AbortError"?"timed out":e.message));paint()});
  const i=searchArchive(q).then(items=>{if(token!==searchToken)return;archiveCount=items.length;archiveDone=true;iResults=items;paint()}).catch(e=>{if(token!==searchToken)return;archiveCount=0;archiveDone=true;errors.push("Internet Archive: "+(e.name==="AbortError"?"timed out":e.message));paint()});
@@ -345,9 +347,13 @@ document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener(
  $("genreGenerate").addEventListener("click",generateGenreMix);
  $("languageSelect").addEventListener("change",()=>{
   queue=filterLanguage(queue);updateQueue();
-  if(activeTab==="search"){lastSearchResults=filterLanguage([...lastSearchResults]);renderTracks(lastSearchResults)}
-  if(activeTab==="radio"){radioTracks=filterLanguage(radioTracks);renderTracks(radioTracks)}
-  if(activeTab==="genre"){genreTracks=filterLanguage(genreTracks);renderTracks(genreTracks)}
+  if(activeTab==="search")renderTracks(filterLanguage(lastSearchResults));
+  if(activeTab==="radio")renderTracks(filterLanguage(radioTracks));
+  if(activeTab==="genre")renderTracks(filterLanguage(genreTracks));
+  const activeList=activeTab==="radio"?radioTracks:activeTab==="genre"?genreTracks:[];
+  const visibleList=filterLanguage(activeList);
+  const currentIndex=visibleList.findIndex(t=>String(t.id)===String(activeTrack?.id));
+  queue=activeTab==="radio"||activeTab==="genre"?visibleList.slice(currentIndex>=0?currentIndex+1:0):[];
   if(activeTrack&&selectedLanguage()!=="any"&&trackLanguage(activeTrack)!==selectedLanguage()){audio.pause();status.textContent="The current track does not match the selected language. Choose a matching track to continue."}
   if(selectedLanguage()!=="any"&&!trackLanguage(activeTrack||{}))status.textContent="Language filter is on. Tracks without language metadata are excluded.";
  });
