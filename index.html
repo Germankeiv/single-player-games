@@ -11,8 +11,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;ba
 button,a{font:inherit}button{cursor:pointer;color:inherit}.shell{position:relative;z-index:1;width:min(1200px,calc(100% - 32px));margin:auto}.top{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}.brand{font-weight:1000;letter-spacing:.16em}.brand small{display:block;font-size:9px;color:var(--cyan);letter-spacing:.3em;margin-top:5px}.nav{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#ffffff0d;border-radius:12px;padding:11px 14px;text-decoration:none;color:#eaf0ff;font-size:10px;font-weight:900}.btn:hover{border-color:var(--cyan);background:#5ce9e018}
 .hero{text-align:center;padding:65px 0 28px}.eyebrow{font-size:10px;letter-spacing:.34em;color:var(--cyan);font-weight:1000}.hero h1{font-size:clamp(50px,9vw,100px);line-height:.88;letter-spacing:-.085em;margin:17px 0;background:linear-gradient(100deg,#fff,#75e8ee 45%,#c58aff 75%,#ff7ba6);color:transparent;background-clip:text}.hero p{max-width:650px;margin:auto;color:var(--muted);font-size:14px;line-height:1.7}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;padding:24px 0 64px}.game{min-height:260px;position:relative;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#24375aee,#0c1428f5);box-shadow:0 20px 40px #0008;transition:transform .2s,border-color .2s;isolation:isolate}.game:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 100% 0%,var(--glow),transparent 60%);opacity:.48}.game:after{content:"";position:absolute;z-index:-1;left:10%;right:10%;bottom:-48px;height:100px;transform:perspective(100px) rotateX(35deg);background:repeating-linear-gradient(90deg,#ffffff16 0 1px,transparent 1px 28px),repeating-linear-gradient(0deg,#ffffff16 0 1px,transparent 1px 20px);mask-image:linear-gradient(transparent,#000)}.game:hover{transform:translateY(-7px) rotateX(2deg);border-color:var(--glow);box-shadow:0 28px 55px #0009,0 0 25px color-mix(in srgb,var(--glow) 25%,transparent)}.num{font-size:9px;letter-spacing:.2em;color:#c3cee5;font-weight:900}.art{height:94px;display:grid;place-items:center;perspective:350px}.art span{font-size:58px;filter:drop-shadow(0 17px 12px #0009);transform:rotateY(-18deg) rotateX(9deg);text-shadow:0 8px 0 #0005}.game h2{font-size:19px;margin:8px 0;letter-spacing:-.04em}.game p{font-size:11px;line-height:1.55;color:var(--muted);margin:0}.play{margin-top:auto;padding-top:16px;font-size:10px;color:var(--glow);font-weight:1000;letter-spacing:.18em}.g1{--glow:#ff628e}.g2{--glow:#58dce8}.g3{--glow:#ffd16c}.g4{--glow:#b78aff}.g5{--glow:#80edab}.g6{--glow:#65a9ff}.g7{--glow:#ff9c65}.g8{--glow:#a48cff}.game[data-game="maze"]{grid-column:2/span 2;min-height:390px;text-align:center;border-color:#79eaff88;background:radial-gradient(ellipse at 50% 20%,#255a78,#101b37 70%);box-shadow:0 28px 65px #000a,0 0 38px #49dfff30}.game[data-game="maze"] .num{color:#9af7ff}.game[data-game="maze"] .art{height:158px}.game[data-game="maze"] .art span{font-size:112px;filter:drop-shadow(0 0 22px #56eaff) drop-shadow(0 22px 14px #0009);transform:none;animation:mazeFloat 3s ease-in-out infinite}.game[data-game="maze"] h2{font-size:clamp(25px,4vw,38px);color:#e9fcff}.game[data-game="maze"] p{max-width:440px;margin:0 auto;font-size:13px}.game[data-game="maze"] .play{font-size:13px;color:#8cf5ff}@keyframes mazeFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.035)}}
-.mazeWrap{max-width:680px;margin:18px auto;padding:12px;border-radius:20px;background:linear-gradient(145deg,#26496c,#0a1429);box-shadow:0 18px 40px #0009;border:1px solid #8beaff35}.mazeCanvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:12px;background:#071426;touch-action:none;image-rendering:auto;box-shadow:inset 0 0 35px #0009}.mazeControls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px}
-.mazeTools{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 4px 2px;color:#c8f8ff;font-size:11px;font-weight:950;letter-spacing:.08em}.mazeTools input{width:min(330px,48vw);accent-color:#67f1ed}.mazeTools output{color:#ffd477;font-variant-numeric:tabular-nums}.mazeWrap:fullscreen{width:100vw;max-width:none;height:100vh;margin:0;padding:12px;border:0;border-radius:0;background:#071426;display:flex;flex-direction:column;justify-content:center}.mazeWrap:fullscreen .mazeCanvas{width:auto;height:auto;max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);flex:1;min-height:0;object-fit:contain}.mazeWrap:fullscreen .mazeTools,.mazeWrap:fullscreen .mazeControls{flex-shrink:0}
+.mazeWrap{max-width:760px;margin:18px auto;padding:14px;border-radius:24px;background:linear-gradient(145deg,#fff8e9,#d7c5a0 42%,#8d6b3b);box-shadow:0 24px 60px #1b1008aa,inset 0 1px 0 #fff;border:2px solid #d7ad5b}.mazeWrap:before{content:"";display:block;height:5px;margin:-3px -3px 12px;border-radius:8px;background:linear-gradient(90deg,#8e6325,#fff0bb,#c28b36,#fff7d7,#8e6325);box-shadow:0 2px 5px #6d471c66}.mazeCanvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:13px;background:#f8c77e;touch-action:none;image-rendering:auto;box-shadow:inset 0 0 35px #3b210f99,0 3px 12px #4d321c99;border:2px solid #f2d99d}.mazeControls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.mazeTools{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 4px 2px;color:#513817;font-size:11px;font-weight:950;letter-spacing:.08em}.mazeTools input{width:min(330px,48vw);accent-color:#67f1ed}.mazeTools output{color:#9b6825;font-variant-numeric:tabular-nums}.mazeWrap:fullscreen{width:100vw;max-width:none;height:100vh;margin:0;padding:12px;border:0;border-radius:0;background:#071426;display:flex;flex-direction:column;justify-content:center}.mazeWrap:fullscreen .mazeCanvas{width:auto;height:auto;max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);flex:1;min-height:0;object-fit:contain}.mazeWrap:fullscreen .mazeTools,.mazeWrap:fullscreen .mazeControls{flex-shrink:0}
 @media(max-width:900px){.game[data-game="maze"]{grid-column:1/-1}}@media(max-width:520px){.game[data-game="maze"]{min-height:340px}.game[data-game="maze"] .art{height:125px}.game[data-game="maze"] .art span{font-size:88px}}
 #gameView{display:none;padding:25px 0 70px}#gameView.show{display:block}#lobby.hide{display:none}.gameHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 18px}.gameHead h2{font-size:clamp(26px,5vw,42px);margin:0;letter-spacing:-.06em}.board{border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,#1b2b49ed,#091326f7);box-shadow:0 30px 90px #0008;padding:clamp(14px,3vw,27px);position:relative;overflow:hidden}.board:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#5ce9e01b,transparent 60%)}.board>*{position:relative}.instructions{text-align:center;color:#bdc9e1;font-size:12px;line-height:1.6;margin:2px auto 10px;max-width:700px}.score{text-align:center;font-size:14px;font-weight:1000;color:var(--gold);margin:8px}.status{text-align:center;color:var(--muted);font-size:13px;min-height:24px;margin:8px 0}.canvas{display:block;width:min(100%,900px);height:auto;aspect-ratio:900/500;margin:12px auto;border:1px solid #ffffff25;border-radius:17px;background:#0b1428;touch-action:none;box-shadow:0 18px 35px #0008}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px auto 0}.primary,.secondary{border-radius:12px;padding:12px 17px;font-weight:950}.primary{border:0;background:linear-gradient(100deg,#ff4e86,#9c65ff)}.secondary{border:1px solid var(--line);background:#ffffff0c}.secondary:hover{border-color:var(--cyan)}
 .memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:600px;margin:20px auto}.memory button{aspect-ratio:1;border:1px solid #ffffff30;border-radius:16px;background:linear-gradient(145deg,#435b86,#172747);box-shadow:0 7px 0 #090f1d,0 13px 20px #0006;font-size:clamp(22px,5vw,42px);font-weight:900;transition:transform .15s}.memory button:not(:disabled):hover{transform:translateY(-3px)}.memory button.revealed{background:linear-gradient(145deg,#e5faff,#7999bf);color:#17233e}.memory button.matched{background:linear-gradient(145deg,#3ac69e,#176c62);border-color:#a0ffe1;box-shadow:0 5px 0 #0a403c}.towerWrap{max-width:700px;margin:15px auto;border-radius:17px;overflow:hidden;background:linear-gradient(#132442,#0a1224);border:1px solid #ffffff22}.mazeWrap{max-width:560px;margin:18px auto;padding:10px;border-radius:17px;background:linear-gradient(145deg,#243c61,#0a1429);box-shadow:0 12px 28px #0008}.maze{display:grid;gap:3px;width:100%;aspect-ratio:1;background:#080f20;padding:7px;border-radius:10px}.cell{min-width:0;border-radius:3px;background:linear-gradient(145deg,#203b5d,#152a48);box-shadow:inset 0 1px 2px #ffffff15}.cell.wall{background:linear-gradient(145deg,#7188a9,#344967);box-shadow:inset 0 2px 3px #ffffff40,0 2px 0 #111c32}.cell.player{background:radial-gradient(circle at 35% 30%,#fff,#65fff0 35%,#129caa 75%);box-shadow:0 0 15px #5ce9e0}.cell.exit{background:radial-gradient(circle,#fff3bd,#ffc84b 45%,#b66a19);box-shadow:0 0 17px #ffc84b}.reactionPad{display:block;width:min(100%,650px);height:280px;margin:15px auto;border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(145deg,#3c4d70,#17233c);box-shadow:0 12px 0 #080f1d,0 25px 40px #0008;font-size:clamp(25px,5vw,48px);font-weight:1000}.reactionPad.ready{background:linear-gradient(145deg,#30d59a,#08734d)}.reactionPad.early{background:linear-gradient(145deg,#d85c78,#792b48)}
@@ -276,7 +276,7 @@ function mazeGame(area){
    if(!map)return;
    const cell=c.width/n,screenCell=cell*zoom;
    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);
-   ctx.fillStyle="#071426";ctx.fillRect(0,0,c.width,c.height);
+   const palaceSky=ctx.createLinearGradient(0,0,0,c.height);palaceSky.addColorStop(0,"#f7b66f");palaceSky.addColorStop(.28,"#ffd99b");palaceSky.addColorStop(.52,"#a66a54");palaceSky.addColorStop(1,"#211b22");ctx.fillStyle=palaceSky;ctx.fillRect(0,0,c.width,c.height);
    const pp=Math.min(1,(t-playerMoveAt)/115);
    const playerX=playerFrom.x+(playerTo.x-playerFrom.x)*pp;
    const playerY=playerFrom.y+(playerTo.y-playerFrom.y)*pp;
@@ -292,15 +292,16 @@ function mazeGame(area){
      const sy=(gy-centerY)*screenCell+c.height/2;
      for(let gx=left;gx<=right;gx++){
       const sx=(gx-centerX)*screenCell+c.width/2,x=Math.floor(sx),y=Math.floor(sy),size=Math.ceil(screenCell)+1;
-      ctx.fillStyle="#080f1c";ctx.fillRect(x,y,size,size);
+      ctx.fillStyle="#211a19";ctx.fillRect(x,y,size,size);
       if(map[gy*n+gx]){
+       if(screenCell>7){const depth=Math.max(2,screenCell*.20);ctx.fillStyle="#72502c";ctx.beginPath();ctx.moveTo(x+1,y+size-1);ctx.lineTo(x+size-1,y+size-1);ctx.lineTo(x+size-1+depth,y+size-1+depth);ctx.lineTo(x+1+depth,y+size-1+depth);ctx.closePath();ctx.fill();ctx.fillStyle="#9b713d";ctx.beginPath();ctx.moveTo(x+size-1,y+1);ctx.lineTo(x+size-1+depth,y+1+depth);ctx.lineTo(x+size-1+depth,y+size-1+depth);ctx.lineTo(x+size-1,y+size-1);ctx.closePath();ctx.fill();}
        const wall=ctx.createLinearGradient(x,y,x+size,y+size);
-       wall.addColorStop(0,"#fffef9");wall.addColorStop(.38,"#dce2e9");wall.addColorStop(.78,"#aeb9c8");wall.addColorStop(1,"#77869a");
+       wall.addColorStop(0,"#fffef4");wall.addColorStop(.24,"#f4ead7");wall.addColorStop(.56,"#d9c9ae");wall.addColorStop(.82,"#b7a17e");wall.addColorStop(1,"#80613c");
        ctx.fillStyle=wall;ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,size-2));
        if(screenCell>5){
-        ctx.fillStyle="rgba(255,255,255,.82)";ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,screenCell*.075));
-        ctx.fillStyle="rgba(115,83,35,.62)";ctx.fillRect(x+1,y+size-Math.max(1,screenCell*.07),Math.max(1,size-2),Math.max(1,screenCell*.07));
-        ctx.strokeStyle="rgba(224,184,104,.72)";ctx.lineWidth=Math.max(.55,screenCell*.018);ctx.strokeRect(x+1.2,y+1.2,Math.max(0,size-2.4),Math.max(0,size-2.4));
+        ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,screenCell*.09));
+        ctx.fillStyle="rgba(151,101,39,.82)";ctx.fillRect(x+1,y+size-Math.max(1,screenCell*.09),Math.max(1,size-2),Math.max(1,screenCell*.09));
+        ctx.strokeStyle="rgba(222,169,77,.98)";ctx.lineWidth=Math.max(.8,screenCell*.035);ctx.strokeRect(x+1.2,y+1.2,Math.max(0,size-2.4),Math.max(0,size-2.4));
        }
        if(screenCell>17){
         const mark=(gx*19+gy*23)%7;
@@ -310,11 +311,12 @@ function mazeGame(area){
        }
       }else{
        const floor=ctx.createLinearGradient(x,y,x+size,y+size);
-       floor.addColorStop(0,((gx+gy)&1)?"#17243a":"#1d2c43");floor.addColorStop(.55,"#101b2d");floor.addColorStop(1,"#0a1424");
+       floor.addColorStop(0,((gx+gy)&1)?"#242326":"#343033");floor.addColorStop(.42,"#181619");floor.addColorStop(.76,"#282326");floor.addColorStop(1,"#100e12");
        ctx.fillStyle=floor;ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,size-2));
        if(screenCell>12){
-        ctx.strokeStyle="rgba(215,178,105,.20)";ctx.lineWidth=Math.max(.5,screenCell*.012);ctx.strokeRect(x+1.5,y+1.5,Math.max(0,size-3),Math.max(0,size-3));
-        ctx.strokeStyle="rgba(255,255,255,.075)";ctx.beginPath();ctx.moveTo(x+size*.18,y+size*.72);ctx.lineTo(x+size*.42,y+size*.56);ctx.stroke();
+        ctx.strokeStyle="rgba(221,169,83,.58)";ctx.lineWidth=Math.max(.7,screenCell*.025);ctx.strokeRect(x+1.5,y+1.5,Math.max(0,size-3),Math.max(0,size-3));
+        ctx.strokeStyle="rgba(255,244,215,.16)";ctx.beginPath();ctx.moveTo(x+size*.12,y+size*.7);ctx.lineTo(x+size*.43,y+size*.48);ctx.lineTo(x+size*.63,y+size*.44);ctx.stroke();
+        ctx.fillStyle="rgba(255,225,165,.10)";ctx.fillRect(x+size*.12,y+size*.12,size*.42,Math.max(1,size*.035));
        }
       }
      }
@@ -323,13 +325,19 @@ function mazeGame(area){
    if(window.GKTextures&&screenCell>4)GKTextures.rect(ctx,128,0,0,c.width,c.height,.10);
    const ex=(portal.x+.5-centerX)*screenCell+c.width/2,ey=(portal.y+.5-centerY)*screenCell+c.height/2;
    if(ex>-screenCell&&ey>-screenCell&&ex<c.width+screenCell&&ey<c.height+screenCell){
-    const portalRadius=Math.max(2,screenCell*.39),portalPulse=1+Math.sin(t*.004)*.07;
-    ctx.save();ctx.translate(ex,ey);ctx.scale(portalPulse,portalPulse);ctx.shadowColor="#e9bd64";ctx.shadowBlur=Math.min(34,Math.max(5,screenCell*.5));
-    const portalGlow=ctx.createRadialGradient(-portalRadius*.28,-portalRadius*.34,1,0,0,portalRadius*1.3);portalGlow.addColorStop(0,"#fffef4");portalGlow.addColorStop(.28,"#ffe7a4");portalGlow.addColorStop(.68,"#d6a64c");portalGlow.addColorStop(1,"#78501e");
-    ctx.fillStyle=portalGlow;ctx.beginPath();ctx.arc(0,0,portalRadius,0,Math.PI*2);ctx.fill();
-    if(window.GKTextures)GKTextures.circle(ctx,141,0,0,portalRadius,.34);
-    ctx.strokeStyle="#fff6d7";ctx.lineWidth=Math.max(1,screenCell*.055);ctx.stroke();
-    ctx.strokeStyle="rgba(255,225,155,.85)";ctx.lineWidth=Math.max(.6,screenCell*.025);ctx.beginPath();ctx.arc(0,0,portalRadius*.63,0,Math.PI*2);ctx.stroke();ctx.restore();
+    const portalRadius=Math.max(2,screenCell*.39),portalPulse=1+Math.sin(t*.004)*.035;
+    ctx.save();ctx.translate(ex,ey);ctx.scale(portalPulse,portalPulse);ctx.shadowColor="#ffd36e";ctx.shadowBlur=Math.min(44,Math.max(5,screenCell*.75));
+    if(screenCell>10){
+     const w=portalRadius*1.55,h=portalRadius*2.05,base=portalRadius*.8;
+     const arch=ctx.createLinearGradient(-w,0,w,0);arch.addColorStop(0,"#79501f");arch.addColorStop(.22,"#fff0b8");arch.addColorStop(.48,"#c18a35");arch.addColorStop(.76,"#fff3c9");arch.addColorStop(1,"#704719");
+     ctx.fillStyle=arch;ctx.fillRect(-w,-base,w*.28,h);ctx.fillRect(w*.72,-base,w*.28,h);
+     ctx.beginPath();ctx.moveTo(-w,-base);ctx.lineTo(-w,-base-h*.48);ctx.quadraticCurveTo(0,-base-h*1.55,w,-base-h*.48);ctx.lineTo(w,-base);ctx.lineTo(w*.72,-base);ctx.lineTo(w*.72,-base-h*.43);ctx.quadraticCurveTo(0,-base-h*1.16,-w*.72,-base-h*.43);ctx.lineTo(-w*.72,-base);ctx.closePath();ctx.fill();
+     ctx.fillStyle=ctx.createRadialGradient(0,-base-h*.45,1,0,-base-h*.4,w);ctx.fillStyle.addColorStop(0,"#fffce9");ctx.fillStyle.addColorStop(.35,"#ffe6a0");ctx.fillStyle.addColorStop(1,"#c68a35");ctx.fillRect(-w*.68,-base-h*.86,w*1.36,h*.86);
+     ctx.strokeStyle="#fff2c4";ctx.lineWidth=Math.max(1,screenCell*.055);ctx.strokeRect(-w,-base,w*2,h);
+    }else{
+     const glow=ctx.createRadialGradient(-portalRadius*.28,-portalRadius*.34,1,0,0,portalRadius*1.3);glow.addColorStop(0,"#fffef4");glow.addColorStop(.28,"#ffe7a4");glow.addColorStop(.68,"#d6a64c");glow.addColorStop(1,"#78501e");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,portalRadius,0,Math.PI*2);ctx.fill();
+    }
+    ctx.strokeStyle="#fff6d7";ctx.lineWidth=Math.max(1,screenCell*.055);ctx.stroke();ctx.restore();
    }
    const px=(playerX+.5-centerX)*screenCell+c.width/2,py=(playerY+.5-centerY)*screenCell+c.height/2;
    const playerRadius=Math.max(2.5,screenCell*.42);
@@ -338,7 +346,8 @@ function mazeGame(area){
    ctx.fillStyle=playerOrb;ctx.beginPath();ctx.arc(px,py,playerRadius,0,Math.PI*2);ctx.fill();
    if(window.GKTextures)GKTextures.circle(ctx,172,px,py,playerRadius,.3);
    ctx.lineWidth=Math.max(1,screenCell*.07);ctx.strokeStyle="#fff8e8";ctx.stroke();
-   ctx.fillStyle="rgba(255,255,255,.82)";ctx.beginPath();ctx.arc(px-playerRadius*.28,py-playerRadius*.3,Math.max(.8,playerRadius*.16),0,Math.PI*2);ctx.fill();ctx.restore();
+   ctx.save();ctx.translate(px,py);ctx.rotate(-.48);ctx.strokeStyle="#b7832e";ctx.lineWidth=Math.max(1.2,playerRadius*.19);ctx.beginPath();ctx.ellipse(0,0,playerRadius*.98,playerRadius*.42,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#ffe8a5";ctx.lineWidth=Math.max(.8,playerRadius*.07);ctx.beginPath();ctx.ellipse(0,0,playerRadius*.98,playerRadius*.42,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+   ctx.fillStyle="rgba(255,255,255,.9)";ctx.beginPath();ctx.arc(px-playerRadius*.28,py-playerRadius*.3,Math.max(.8,playerRadius*.16),0,Math.PI*2);ctx.fill();ctx.restore();
   }
   function move(dir){
    if(!alive||won||!map)return;const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!d)return;
