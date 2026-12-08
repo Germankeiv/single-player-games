@@ -116,6 +116,14 @@ html,body{background:#071629!important}
 #gameView .reactionPad{border:2px solid #f0d18a!important;background:repeating-linear-gradient(135deg,rgba(189,151,77,.11) 0 2px,transparent 2px 11px),linear-gradient(145deg,#fffef8,#e7ddc8 52%,#a98d55)!important;color:#26334a!important;text-shadow:0 1px #fff;box-shadow:inset 0 2px 0 #fff,0 9px 0 #80643a,0 25px 40px #0008!important}
 #gameView .reactionPad.ready{background:repeating-linear-gradient(135deg,rgba(255,255,255,.15) 0 2px,transparent 2px 10px),linear-gradient(145deg,#f9edc9,#d4b56f 55%,#8f6c32)!important;color:#fffdf5!important;text-shadow:0 2px 5px #654b20}
 #gameView .reactionPad.early{background:repeating-linear-gradient(135deg,rgba(255,255,255,.1) 0 2px,transparent 2px 10px),linear-gradient(145deg,#f1dfd5,#b67b68)!important;color:#fff!important}
+</style><style id="luxury-dream-3d-maze">
+#gameView:has(#mazeCanvas) .board{background:linear-gradient(145deg,rgba(22,15,22,.82),rgba(8,12,24,.9)),url("https://images.pexels.com/photos/10563400/pexels-photo-10563400.jpeg?cs=srgb&dl=pexels-lazarevkirill-10563400.jpg&fm=jpg") center/cover!important;border:1px solid #d5aa62!important;box-shadow:0 28px 90px #000c,inset 0 1px #fff5}
+#gameView .mazeWrap{max-width:1040px!important;padding:14px!important;border:1px solid #d9b66d!important;border-radius:22px!important;background:linear-gradient(145deg,#fff7e5,#c7a66c 42%,#4c321e)!important;box-shadow:0 30px 75px #000b,inset 0 1px 0 #fff}
+#gameView .mazeCanvas{width:100%!important;height:auto!important;aspect-ratio:15/9!important;background:#211b24!important;border:2px solid #f3d89c!important;border-radius:13px!important;box-shadow:inset 0 0 45px #000a,0 10px 28px #0009!important;touch-action:manipulation}
+#gameView .mazeTools{color:#4a321c!important}#gameView .mazeTools output{color:#81551d!important}#gameView .mazeTools input{accent-color:#b88736!important}
+#gameView .mazeControls .secondary{min-width:54px;background:linear-gradient(145deg,#fff7e5,#c7a66c)!important;color:#402b18!important;border:1px solid #e5c47d!important;box-shadow:0 4px 0 #765126!important}
+#gameView:has(#mazeCanvas) .instructions{color:#f3e5c7}#mazeFullscreen:fullscreen{background:#100e16!important}
+#mazeFullscreen:fullscreen .mazeCanvas{width:min(96vw,150vh)!important;max-width:96vw!important;max-height:calc(100vh - 150px)!important;aspect-ratio:15/9!important;flex:1}
 </style></head>
 <body><div id="christmasPhotoBackdrop" aria-hidden="true"></div><div class="shell">
 <header class="top"><div class="brand">✦ SOLO ARCADE<small>3D GAME ZONE · EIGHT CHALLENGES</small></div><nav class="nav"><a class="btn" href="music.html">♫ MUSIC LOUNGE</a><a class="btn" href="party-sets.html">PARTY GAME SETS ↗</a><a class="btn" href="https://germankeiv.github.io/imposter-party-edittion/">PARTY ARCADE ↗</a><button class="btn" id="soloTermsOpen" type="button">TERMS & COPYRIGHT</button></nav></header>
@@ -217,13 +225,13 @@ function makeMaze(n){
  return grid;
 }
 function mazeGame(area){
- let level=1,n=19,map,player,moves=0,won=false,nextTimer=null,buildTimer=null,alive=true,raf=0,playerFrom=null,playerTo=null,playerMoveAt=0,mazeLayer=null,mode="classic",activeKey=null;
+ let level=1,n=19,map,player,moves=0,won=false,nextTimer=null,buildTimer=null,alive=true,raf=0,playerFrom=null,playerTo=null,playerMoveAt=0,mazeLayer=null,mode="classic",activeKey=null,facing={x:1,y:0};
  const NORMAL_LAST=56,MEGA_COUNT=10,MEGA_SIZE=1038,portal={x:0,y:0};
  const SAVE_PREFIX="soloArcadeMazeSaveV1_";
  function encodeMap(bytes){let raw="";for(let i=0;i<bytes.length;i+=0x8000)raw+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(raw);}
  function decodeMap(encoded,size){const raw=atob(encoded);if(raw.length!==size*size)return null;const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes;}
  function readProgress(which){try{return JSON.parse(localStorage.getItem(SAVE_PREFIX+which+"_state")||"null")}catch(e){return null}}
- function saveProgress(){if(!map||!player||mode==="menu")return;try{localStorage.setItem(SAVE_PREFIX+mode+"_state",JSON.stringify({level,n,x:player.x,y:player.y,moves,won,savedAt:Date.now()}));}catch(e){console.warn("Maze progress could not be saved:",e);}}
+ function saveProgress(){if(!map||!player||mode==="menu")return;try{localStorage.setItem(SAVE_PREFIX+mode+"_state",JSON.stringify({level,n,x:player.x,y:player.y,moves,won,faceX:facing.x,faceY:facing.y,savedAt:Date.now()}));}catch(e){console.warn("Maze progress could not be saved:",e);}}
  function saveMap(which,bytes){try{localStorage.setItem(SAVE_PREFIX+which+"_map",encodeMap(bytes));return true;}catch(e){const message=document.getElementById("mazeStatus");if(message)message.textContent="Not enough browser storage to save this maze map.";console.warn("Maze map could not be saved:",e);return false;}}
  function clearProgress(which){try{localStorage.removeItem(SAVE_PREFIX+which+"_state");localStorage.removeItem(SAVE_PREFIX+which+"_map");}catch(e){}}
  function hasProgress(which){const p=readProgress(which);return !!(p&&p.level>=1&&p.level<=(which==="mega"?MEGA_COUNT:NORMAL_LAST));}
@@ -238,7 +246,7 @@ function mazeGame(area){
  }
  function startMode(which){
   mode=which;const saved=readProgress(which);const valid=saved&&saved.level>=1&&saved.level<=(which==="mega"?MEGA_COUNT:NORMAL_LAST)&&saved.n===(which==="mega"?MEGA_SIZE:Math.min(129,19+(saved.level-1)*2));level=valid?saved.level:1;map=null;mazeLayer=null;moves=valid?(saved.moves||0):0;won=!!(valid&&saved.won);
-  area.innerHTML='<div class="score" id="scoreLine">LOADING MAZE...</div><p class="instructions" id="mazeInstructions">Use arrows/WASD or the direction pad to reach the gold portal.</p><div class="mazeWrap" id="mazeFullscreen"><canvas class="mazeCanvas" id="mazeCanvas" width="900" height="900" aria-label="Maze with player and exit"></canvas><div class="mazeTools"><label for="mazeZoom">ZOOM <output id="mazeZoomValue">1×</output></label><input id="mazeZoom" type="range" min="1" max="100" value="1" step="1" aria-label="Maze zoom level"><button class="secondary" id="mazeFullscreenBtn">⛶ FULLSCREEN</button></div><div class="mazeControls"><button class="secondary" data-dir="up">▲</button><button class="secondary" data-dir="left">◀</button><button class="secondary" data-dir="down">▼</button><button class="secondary" data-dir="right">▶</button></div></div><div class="actions"><button class="secondary" id="mazeModeMenu">← MAZE MODES</button></div><div class="status" id="mazeStatus">Preparing your maze...</div>';
+  area.innerHTML='<div class="score" id="scoreLine">LOADING MAZE...</div><p class="instructions" id="mazeInstructions">Use arrows/WASD or the direction pad to reach the gold portal.</p><div class="mazeWrap" id="mazeFullscreen"><canvas class="mazeCanvas" id="mazeCanvas" width="1200" height="760" aria-label="First-person 3D perspective marble palace maze"></canvas><div class="mazeTools"><label for="mazeZoom">ZOOM <output id="mazeZoomValue">1×</output></label><input id="mazeZoom" type="range" min="1" max="100" value="1" step="1" aria-label="Maze zoom level"><button class="secondary" id="mazeFullscreenBtn">⛶ FULLSCREEN</button></div><div class="mazeControls"><button class="secondary" data-dir="up">▲</button><button class="secondary" data-dir="left">◀</button><button class="secondary" data-dir="down">▼</button><button class="secondary" data-dir="right">▶</button></div></div><div class="actions"><button class="secondary" id="mazeModeMenu">← MAZE MODES</button></div><div class="status" id="mazeStatus">Preparing your maze...</div>';
   area.querySelector("#mazeModeMenu").onclick=()=>{clearTimeout(nextTimer);clearTimeout(buildTimer);showModes();};
   const c=area.querySelector("#mazeCanvas"),ctx=c.getContext("2d"),status=area.querySelector("#mazeStatus"),line=area.querySelector("#scoreLine");
   const zoomInput=area.querySelector("#mazeZoom"),zoomValue=area.querySelector("#mazeZoomValue"),fullBtn=area.querySelector("#mazeFullscreenBtn"),fullWrap=area.querySelector("#mazeFullscreen");let zoom=1;
@@ -258,9 +266,9 @@ function mazeGame(area){
     if(!alive||mode==="menu")return;
     const saved=readProgress(mode);let restored=false;
     if(saved&&saved.level===level&&saved.n===n){
-     try{const encoded=localStorage.getItem(SAVE_PREFIX+mode+"_map");const restoredMap=encoded&&decodeMap(encoded,n);if(restoredMap){map=restoredMap;player={x:Math.max(1,Math.min(n-2,Number(saved.x)||1)),y:Math.max(1,Math.min(n-2,Number(saved.y)||1))};moves=Number(saved.moves)||0;won=!!saved.won;restored=true;}}catch(e){}
+     try{const encoded=localStorage.getItem(SAVE_PREFIX+mode+"_map");const restoredMap=encoded&&decodeMap(encoded,n);if(restoredMap){map=restoredMap;player={x:Math.max(1,Math.min(n-2,Number(saved.x)||1)),y:Math.max(1,Math.min(n-2,Number(saved.y)||1))};moves=Number(saved.moves)||0;won=!!saved.won;facing={x:Number(saved.faceX)||1,y:Number(saved.faceY)||0};if(Math.abs(facing.x)+Math.abs(facing.y)!==1)facing={x:1,y:0};restored=true;}}catch(e){}
     }
-    if(!restored){map=makeMaze(n);player={x:1,y:1};moves=0;won=false;saveMap(mode,map);}
+    if(!restored){map=makeMaze(n);player={x:1,y:1};moves=0;won=false;facing=map[1*n+2]===0?{x:1,y:0}:{x:0,y:1};saveMap(mode,map);}
     playerFrom={...player};playerTo={...player};playerMoveAt=performance.now();
     mazeLayer=document.createElement("canvas");mazeLayer.width=c.width;mazeLayer.height=c.height;
     const mctx=mazeLayer.getContext("2d"),image=mctx.createImageData(c.width,c.height),data=image.data;
@@ -273,85 +281,58 @@ function mazeGame(area){
    },30);
   }
   function draw(t=performance.now()){
-   if(!map)return;
-   const cell=c.width/n,screenCell=cell*zoom;
-   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);
-   const palaceSky=ctx.createLinearGradient(0,0,0,c.height);palaceSky.addColorStop(0,"#f7b66f");palaceSky.addColorStop(.28,"#ffd99b");palaceSky.addColorStop(.52,"#a66a54");palaceSky.addColorStop(1,"#211b22");ctx.fillStyle=palaceSky;ctx.fillRect(0,0,c.width,c.height);
-   const pp=Math.min(1,(t-playerMoveAt)/115);
-   const playerX=playerFrom.x+(playerTo.x-playerFrom.x)*pp;
-   const playerY=playerFrom.y+(playerTo.y-playerFrom.y)*pp;
-   const centerX=zoom===1?n/2:playerX+.5,centerY=zoom===1?n/2:playerY+.5;
-   const left=Math.max(0,Math.floor(centerX-c.width/(2*screenCell))-1);
-   const right=Math.min(n-1,Math.ceil(centerX+c.width/(2*screenCell))+1);
-   const top=Math.max(0,Math.floor(centerY-c.height/(2*screenCell))-1);
-   const bottom=Math.min(n-1,Math.ceil(centerY+c.height/(2*screenCell))+1);
-   if(screenCell<3&&zoom===1&&mazeLayer){
-    ctx.imageSmoothingEnabled=true;ctx.drawImage(mazeLayer,0,0,c.width,c.height);
-   }else{
-    for(let gy=top;gy<=bottom;gy++){
-     const sy=(gy-centerY)*screenCell+c.height/2;
-     for(let gx=left;gx<=right;gx++){
-      const sx=(gx-centerX)*screenCell+c.width/2,x=Math.floor(sx),y=Math.floor(sy),size=Math.ceil(screenCell)+1;
-      ctx.fillStyle="#211a19";ctx.fillRect(x,y,size,size);
-      if(map[gy*n+gx]){
-       if(screenCell>7){const depth=Math.max(2,screenCell*.20);ctx.fillStyle="#72502c";ctx.beginPath();ctx.moveTo(x+1,y+size-1);ctx.lineTo(x+size-1,y+size-1);ctx.lineTo(x+size-1+depth,y+size-1+depth);ctx.lineTo(x+1+depth,y+size-1+depth);ctx.closePath();ctx.fill();ctx.fillStyle="#9b713d";ctx.beginPath();ctx.moveTo(x+size-1,y+1);ctx.lineTo(x+size-1+depth,y+1+depth);ctx.lineTo(x+size-1+depth,y+size-1+depth);ctx.lineTo(x+size-1,y+size-1);ctx.closePath();ctx.fill();}
-       const wall=ctx.createLinearGradient(x,y,x+size,y+size);
-       wall.addColorStop(0,"#fffef4");wall.addColorStop(.24,"#f4ead7");wall.addColorStop(.56,"#d9c9ae");wall.addColorStop(.82,"#b7a17e");wall.addColorStop(1,"#80613c");
-       ctx.fillStyle=wall;ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,size-2));
-       if(screenCell>5){
-        ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,screenCell*.09));
-        ctx.fillStyle="rgba(151,101,39,.82)";ctx.fillRect(x+1,y+size-Math.max(1,screenCell*.09),Math.max(1,size-2),Math.max(1,screenCell*.09));
-        ctx.strokeStyle="rgba(222,169,77,.98)";ctx.lineWidth=Math.max(.8,screenCell*.035);ctx.strokeRect(x+1.2,y+1.2,Math.max(0,size-2.4),Math.max(0,size-2.4));
-       }
-       if(screenCell>17){
-        const mark=(gx*19+gy*23)%7;
-        ctx.strokeStyle="rgba(119,133,153,.32)";ctx.lineWidth=1;
-        ctx.beginPath();ctx.moveTo(x+size*.22,y+size*(.35+mark*.025));ctx.lineTo(x+size*.48,y+size*(.31+mark*.025));ctx.stroke();
-        ctx.fillStyle="rgba(255,255,255,.62)";ctx.fillRect(x+size*.72,y+size*.25,Math.max(1,size*.035),Math.max(1,size*.035));
-       }
-      }else{
-       const floor=ctx.createLinearGradient(x,y,x+size,y+size);
-       floor.addColorStop(0,((gx+gy)&1)?"#242326":"#343033");floor.addColorStop(.42,"#181619");floor.addColorStop(.76,"#282326");floor.addColorStop(1,"#100e12");
-       ctx.fillStyle=floor;ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,size-2));
-       if(screenCell>12){
-        ctx.strokeStyle="rgba(221,169,83,.58)";ctx.lineWidth=Math.max(.7,screenCell*.025);ctx.strokeRect(x+1.5,y+1.5,Math.max(0,size-3),Math.max(0,size-3));
-        ctx.strokeStyle="rgba(255,244,215,.16)";ctx.beginPath();ctx.moveTo(x+size*.12,y+size*.7);ctx.lineTo(x+size*.43,y+size*.48);ctx.lineTo(x+size*.63,y+size*.44);ctx.stroke();
-        ctx.fillStyle="rgba(255,225,165,.10)";ctx.fillRect(x+size*.12,y+size*.12,size*.42,Math.max(1,size*.035));
-       }
+    if(!map||!player)return;
+    const W=c.width,H=c.height,horizon=H*.43;
+    const dirX=facing.x,dirY=facing.y,planeX=-dirY*.68,planeY=dirX*.68;
+    const fov=1.18/(1+(zoom-1)*.018),rayPlaneX=planeX*(fov/.68),rayPlaneY=planeY*(fov/.68);
+    const pp=playerFrom&&playerTo?Math.min(1,(t-playerMoveAt)/115):1;
+    const posX=(playerFrom?playerFrom.x+(playerTo.x-playerFrom.x)*pp:player.x)+.5;
+    const posY=(playerFrom?playerFrom.y+(playerTo.y-playerFrom.y)*pp:player.y)+.5;
+    ctx.setTransform(1,0,0,1,0,0);
+    const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,"#f6b66f");sky.addColorStop(.45,"#fbd39b");sky.addColorStop(1,"#a75e49");ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon);
+    ctx.save();ctx.globalAlpha=.42;ctx.fillStyle="#68423d";
+    for(let i=0;i<9;i++){const x=i*155-25,base=horizon+5,ht=35+(i%3)*17;ctx.fillRect(x,base-ht,92,ht);ctx.beginPath();ctx.moveTo(x-8,base-ht);ctx.lineTo(x+46,base-ht-23);ctx.lineTo(x+100,base-ht);ctx.closePath();ctx.fill();}
+    ctx.restore();
+    const ceiling=ctx.createLinearGradient(0,horizon-12,0,horizon+8);ceiling.addColorStop(0,"#241b24");ceiling.addColorStop(1,"#5a3b37");ctx.fillStyle=ceiling;ctx.fillRect(0,horizon-10,W,18);
+    const floor=ctx.createLinearGradient(0,horizon,0,H);floor.addColorStop(0,"#392b2b");floor.addColorStop(.18,"#171722");floor.addColorStop(.65,"#10131f");floor.addColorStop(1,"#27212a");ctx.fillStyle=floor;ctx.fillRect(0,horizon,W,H-horizon);
+    ctx.save();ctx.globalAlpha=.55;
+    for(let row=1;row<=22;row++){const y=horizon+(H-horizon)*(row/22)*(row/22);ctx.strokeStyle=row%2?"rgba(236,202,145,.25)":"rgba(255,238,202,.13)";ctx.lineWidth=Math.max(1,(row/22)*2.2);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    for(let col=-8;col<=8;col++){ctx.strokeStyle="rgba(219,174,103,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2+col*13,horizon);ctx.lineTo(W/2+col*145,H);ctx.stroke();}
+    ctx.restore();
+    const zBuffer=new Float32Array(W),maxDepth=Math.max(10,Math.min(34,18+zoom*.16));
+    for(let x=0;x<W;x++){
+      const cameraX=2*x/W-1,rayDirX=dirX+rayPlaneX*cameraX,rayDirY=dirY+rayPlaneY*cameraX;
+      let mapX=Math.floor(posX),mapY=Math.floor(posY),sideDistX,sideDistY;
+      const deltaDistX=Math.abs(1/(rayDirX||.000001)),deltaDistY=Math.abs(1/(rayDirY||.000001)),stepX=rayDirX<0?-1:1,stepY=rayDirY<0?-1:1;
+      sideDistX=(rayDirX<0?posX-mapX:mapX+1-posX)*deltaDistX;sideDistY=(rayDirY<0?posY-mapY:mapY+1-posY)*deltaDistY;
+      let side=0,hit=0,steps=0;
+      while(!hit&&steps++<maxDepth*2){if(sideDistX<sideDistY){sideDistX+=deltaDistX;mapX+=stepX;side=0;}else{sideDistY+=deltaDistY;mapY+=stepY;side=1;}if(mapX<0||mapY<0||mapX>=n||mapY>=n){hit=1;break;}if(map[mapY*n+mapX]===1)hit=1;}
+      let dist=side===0?(mapX-posX+(1-stepX)/2)/(rayDirX||.000001):(mapY-posY+(1-stepY)/2)/(rayDirY||.000001);dist=Math.max(.08,Math.abs(dist));zBuffer[x]=dist;
+      const wallH=Math.min(H*2,H*.92/dist),top=horizon-wallH*.52,bottom=horizon+wallH*.48,shade=Math.max(.28,1-dist/(maxDepth*1.35))*(side===1?.84:1);
+      const grad=ctx.createLinearGradient(x,top,x+1,bottom);grad.addColorStop(0,"rgb("+Math.round(255*shade)+","+Math.round(249*shade)+","+Math.round(232*shade)+")");grad.addColorStop(.28,"rgb("+Math.round(232*shade)+","+Math.round(219*shade)+","+Math.round(194*shade)+")");grad.addColorStop(.72,"rgb("+Math.round(194*shade)+","+Math.round(174*shade)+","+Math.round(143*shade)+")");grad.addColorStop(1,"rgb("+Math.round(105*shade)+","+Math.round(76*shade)+","+Math.round(48*shade)+")");
+      ctx.fillStyle=grad;ctx.fillRect(x,top,1,wallH);
+      const trim=Math.max(1,Math.min(9,wallH*.035));ctx.fillStyle="rgba(255,224,158,"+(.95*shade)+")";ctx.fillRect(x,top+trim,1,Math.max(1,trim*.42));ctx.fillStyle="rgba(150,96,37,"+(.9*shade)+")";ctx.fillRect(x,bottom-trim,1,trim);
+      if((mapX+mapY)%4===0&&dist<9){ctx.fillStyle="rgba(255,246,219,"+(.18*shade)+")";ctx.fillRect(x,top+wallH*.18,1,wallH*.48);}
+    }
+    const reflection=ctx.createRadialGradient(W*.5,H*.77,8,W*.5,H*.77,W*.55);reflection.addColorStop(0,"rgba(232,183,105,.20)");reflection.addColorStop(1,"rgba(232,183,105,0)");ctx.fillStyle=reflection;ctx.fillRect(0,horizon,W,H-horizon);
+    const ex=portal.x+.5-posX,ey=portal.y+.5-posY,forward=ex*dirX+ey*dirY,sideways=ex*(-dirY)+ey*dirX;
+    if(forward>.35){const screenX=W/2+(sideways/forward)*(W/(2*fov)),distance=Math.hypot(ex,ey),screenY=horizon+H*.12/forward;
+      if(screenX>0&&screenX<W&&distance<maxDepth&&zBuffer[Math.max(0,Math.min(W-1,Math.round(screenX)))]>=forward-.25){
+        const ph=Math.min(H*.85,H*.7/forward),pw=ph*.43,base=screenY+ph*.42;ctx.save();ctx.translate(screenX,base);ctx.shadowColor="#ffd36e";ctx.shadowBlur=Math.min(55,28/Math.max(.4,forward));
+        const arch=ctx.createLinearGradient(-pw/2,0,pw/2,0);arch.addColorStop(0,"#70451c");arch.addColorStop(.2,"#fff0b9");arch.addColorStop(.48,"#c38b38");arch.addColorStop(.8,"#fff2c9");arch.addColorStop(1,"#70451c");
+        ctx.strokeStyle=arch;ctx.lineWidth=Math.max(3,pw*.095);ctx.beginPath();ctx.moveTo(-pw/2,0);ctx.lineTo(-pw/2,-ph*.66);ctx.quadraticCurveTo(-pw/2,-ph,pw/2,-ph*.66);ctx.lineTo(pw/2,0);ctx.stroke();
+        const glow=ctx.createRadialGradient(0,-ph*.42,2,0,-ph*.42,pw*.9);glow.addColorStop(0,"#fff9dc");glow.addColorStop(.35,"#ffd77e");glow.addColorStop(1,"rgba(191,120,34,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(0,-ph*.42,pw*.42,ph*.32,0,0,Math.PI*2);ctx.fill();ctx.restore();
       }
-     }
     }
+    const orbX=W*.5,orbY=H*.84,orbR=Math.min(W,H)*.052;ctx.save();ctx.shadowColor="#f4cf83";ctx.shadowBlur=32;
+    const orb=ctx.createRadialGradient(orbX-orbR*.35,orbY-orbR*.42,1,orbX,orbY,orbR*1.2);orb.addColorStop(0,"#fff");orb.addColorStop(.34,"#f7f1df");orb.addColorStop(.7,"#d6b66f");orb.addColorStop(1,"#79572b");ctx.fillStyle=orb;ctx.beginPath();ctx.arc(orbX,orbY,orbR,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#fff0bd";ctx.lineWidth=Math.max(2,orbR*.12);ctx.beginPath();ctx.ellipse(orbX,orbY,orbR*.98,orbR*.38,-.48,0,Math.PI*2);ctx.stroke();ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.arc(orbX-orbR*.3,orbY-orbR*.36,orbR*.17,0,Math.PI*2);ctx.fill();ctx.restore();
+    const vignette=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.8);vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(7,8,16,.48)");ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="rgba(255,220,157,.65)";ctx.fillRect(0,0,W,3);ctx.fillRect(0,H-3,W,3);
    }
-   if(window.GKTextures&&screenCell>4)GKTextures.rect(ctx,128,0,0,c.width,c.height,.10);
-   const ex=(portal.x+.5-centerX)*screenCell+c.width/2,ey=(portal.y+.5-centerY)*screenCell+c.height/2;
-   if(ex>-screenCell&&ey>-screenCell&&ex<c.width+screenCell&&ey<c.height+screenCell){
-    const portalRadius=Math.max(2,screenCell*.39),portalPulse=1+Math.sin(t*.004)*.035;
-    ctx.save();ctx.translate(ex,ey);ctx.scale(portalPulse,portalPulse);ctx.shadowColor="#ffd36e";ctx.shadowBlur=Math.min(44,Math.max(5,screenCell*.75));
-    if(screenCell>10){
-     const w=portalRadius*1.55,h=portalRadius*2.05,base=portalRadius*.8;
-     const arch=ctx.createLinearGradient(-w,0,w,0);arch.addColorStop(0,"#79501f");arch.addColorStop(.22,"#fff0b8");arch.addColorStop(.48,"#c18a35");arch.addColorStop(.76,"#fff3c9");arch.addColorStop(1,"#704719");
-     ctx.fillStyle=arch;ctx.fillRect(-w,-base,w*.28,h);ctx.fillRect(w*.72,-base,w*.28,h);
-     ctx.beginPath();ctx.moveTo(-w,-base);ctx.lineTo(-w,-base-h*.48);ctx.quadraticCurveTo(0,-base-h*1.55,w,-base-h*.48);ctx.lineTo(w,-base);ctx.lineTo(w*.72,-base);ctx.lineTo(w*.72,-base-h*.43);ctx.quadraticCurveTo(0,-base-h*1.16,-w*.72,-base-h*.43);ctx.lineTo(-w*.72,-base);ctx.closePath();ctx.fill();
-     const portalInner=ctx.createRadialGradient(0,-base-h*.45,1,0,-base-h*.4,w);portalInner.addColorStop(0,"#fffce9");portalInner.addColorStop(.35,"#ffe6a0");portalInner.addColorStop(1,"#c68a35");ctx.fillStyle=portalInner;ctx.fillRect(-w*.68,-base-h*.86,w*1.36,h*.86);
-     ctx.strokeStyle="#fff2c4";ctx.lineWidth=Math.max(1,screenCell*.055);ctx.strokeRect(-w,-base,w*2,h);
-    }else{
-     const glow=ctx.createRadialGradient(-portalRadius*.28,-portalRadius*.34,1,0,0,portalRadius*1.3);glow.addColorStop(0,"#fffef4");glow.addColorStop(.28,"#ffe7a4");glow.addColorStop(.68,"#d6a64c");glow.addColorStop(1,"#78501e");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,portalRadius,0,Math.PI*2);ctx.fill();
-    }
-    ctx.strokeStyle="#fff6d7";ctx.lineWidth=Math.max(1,screenCell*.055);ctx.stroke();ctx.restore();
-   }
-   const px=(playerX+.5-centerX)*screenCell+c.width/2,py=(playerY+.5-centerY)*screenCell+c.height/2;
-   const playerRadius=Math.max(2.5,screenCell*.42);
-   ctx.save();ctx.shadowColor="#f2d28b";ctx.shadowBlur=Math.min(30,Math.max(5,screenCell*.34));
-   const playerOrb=ctx.createRadialGradient(px-playerRadius*.34,py-playerRadius*.4,1,px,py,playerRadius*1.15);playerOrb.addColorStop(0,"#ffffff");playerOrb.addColorStop(.42,"#f5f0df");playerOrb.addColorStop(.76,"#d6b66f");playerOrb.addColorStop(1,"#8d6b35");
-   ctx.fillStyle=playerOrb;ctx.beginPath();ctx.arc(px,py,playerRadius,0,Math.PI*2);ctx.fill();
-   if(window.GKTextures)GKTextures.circle(ctx,172,px,py,playerRadius,.3);
-   ctx.lineWidth=Math.max(1,screenCell*.07);ctx.strokeStyle="#fff8e8";ctx.stroke();
-   ctx.save();ctx.translate(px,py);ctx.rotate(-.48);ctx.strokeStyle="#b7832e";ctx.lineWidth=Math.max(1.2,playerRadius*.19);ctx.beginPath();ctx.ellipse(0,0,playerRadius*.98,playerRadius*.42,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#ffe8a5";ctx.lineWidth=Math.max(.8,playerRadius*.07);ctx.beginPath();ctx.ellipse(0,0,playerRadius*.98,playerRadius*.42,0,0,Math.PI*2);ctx.stroke();ctx.restore();
-   ctx.fillStyle="rgba(255,255,255,.9)";ctx.beginPath();ctx.arc(px-playerRadius*.28,py-playerRadius*.3,Math.max(.8,playerRadius*.16),0,Math.PI*2);ctx.fill();ctx.restore();
-  }
-  function move(dir){
+function move(dir){
    if(!alive||won||!map)return;const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!d)return;
-   const nx=player.x+d[0],ny=player.y+d[1];if(nx<0||ny<0||nx>=n||ny>=n||map[ny*n+nx])return;
+   facing={x:d[0],y:d[1]};const nx=player.x+d[0],ny=player.y+d[1];if(nx<0||ny<0||nx>=n||ny>=n||map[ny*n+nx])return;
    playerFrom={...player};player={x:nx,y:ny};playerTo={...player};playerMoveAt=performance.now();moves++;
    line.textContent=(mode==="mega"?"MEGA MAP "+level+" / 10":"CLASSIC MAZE "+level+" / 56")+" · "+n+"×"+n+" · MOVES: "+moves;
    saveProgress();
