@@ -117,7 +117,7 @@ html,body{background:#071629!important}
 #gameView .reactionPad.ready{background:repeating-linear-gradient(135deg,rgba(255,255,255,.15) 0 2px,transparent 2px 10px),linear-gradient(145deg,#f9edc9,#d4b56f 55%,#8f6c32)!important;color:#fffdf5!important;text-shadow:0 2px 5px #654b20}
 #gameView .reactionPad.early{background:repeating-linear-gradient(135deg,rgba(255,255,255,.1) 0 2px,transparent 2px 10px),linear-gradient(145deg,#f1dfd5,#b67b68)!important;color:#fff!important}
 </style><style id="luxury-dream-3d-maze">
-#gameView:has(#mazeCanvas) .board{background:linear-gradient(145deg,rgba(22,15,22,.82),rgba(8,12,24,.9)),url("https://images.pexels.com/photos/10563400/pexels-photo-10563400.jpeg?cs=srgb&dl=pexels-lazarevkirill-10563400.jpg&fm=jpg") center/cover!important;border:1px solid #d5aa62!important;box-shadow:0 28px 90px #000c,inset 0 1px #fff5}
+#gameView:has(#mazeCanvas) .board{background:radial-gradient(ellipse at 50% 0%,#674338 0%,#211923 56%,#090e19 100%)!important;border:1px solid #d5aa62!important;box-shadow:0 28px 90px #000c,inset 0 1px #fff5}
 #gameView .mazeWrap{max-width:1040px!important;padding:14px!important;border:1px solid #d9b66d!important;border-radius:22px!important;background:linear-gradient(145deg,#fff7e5,#c7a66c 42%,#4c321e)!important;box-shadow:0 30px 75px #000b,inset 0 1px 0 #fff}
 #gameView .mazeCanvas{width:100%!important;height:auto!important;aspect-ratio:15/9!important;background:#211b24!important;border:2px solid #f3d89c!important;border-radius:13px!important;box-shadow:inset 0 0 45px #000a,0 10px 28px #0009!important;touch-action:manipulation}
 #gameView .mazeTools{color:#4a321c!important}#gameView .mazeTools output{color:#81551d!important}#gameView .mazeTools input{accent-color:#b88736!important}
@@ -270,10 +270,7 @@ function mazeGame(area){
     }
     if(!restored){map=makeMaze(n);player={x:1,y:1};moves=0;won=false;facing=map[1*n+2]===0?{x:1,y:0}:{x:0,y:1};saveMap(mode,map);}
     playerFrom={...player};playerTo={...player};playerMoveAt=performance.now();
-    mazeLayer=document.createElement("canvas");mazeLayer.width=c.width;mazeLayer.height=c.height;
-    const mctx=mazeLayer.getContext("2d"),image=mctx.createImageData(c.width,c.height),data=image.data;
-    for(let py=0;py<c.height;py++){const gy=Math.min(n-1,Math.floor(py*n/c.height));for(let px=0;px<c.width;px++){const gx=Math.min(n-1,Math.floor(px*n/c.width)),wall=map[gy*n+gx]===1,i=(py*c.width+px)*4,grain=((gx*17+gy*31+level*13)%9)-4;if(wall){data[i]=Math.max(0,194+grain);data[i+1]=Math.max(0,202+grain);data[i+2]=Math.max(0,213+grain);}else{const shade=((gx+gy)&1)?0:4;data[i]=12+shade;data[i+1]=20+shade;data[i+2]=34+shade;}data[i+3]=255;}}
-    mctx.putImageData(image,0,0);draw(performance.now());
+    mazeLayer=null;draw(performance.now());
     line.textContent=(isMega?"MEGA MAP "+level+" / 10":"CLASSIC MAZE "+level+" / 56")+" · "+n+"×"+n+" · MOVES: "+moves;
     status.textContent=restored?(won?"This maze was already cleared.":"Progress restored! Your saved position and maze have been loaded."):"Find the gold portal at the opposite corner.";
     saveProgress();
@@ -289,15 +286,22 @@ function mazeGame(area){
     const posX=(playerFrom?playerFrom.x+(playerTo.x-playerFrom.x)*pp:player.x)+.5;
     const posY=(playerFrom?playerFrom.y+(playerTo.y-playerFrom.y)*pp:player.y)+.5;
     ctx.setTransform(1,0,0,1,0,0);
-    const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,"#f6b66f");sky.addColorStop(.45,"#fbd39b");sky.addColorStop(1,"#a75e49");ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon);
-    ctx.save();ctx.globalAlpha=.42;ctx.fillStyle="#68423d";
-    for(let i=0;i<9;i++){const x=i*155-25,base=horizon+5,ht=35+(i%3)*17;ctx.fillRect(x,base-ht,92,ht);ctx.beginPath();ctx.moveTo(x-8,base-ht);ctx.lineTo(x+46,base-ht-23);ctx.lineTo(x+100,base-ht);ctx.closePath();ctx.fill();}
+    const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,"#8e5149");sky.addColorStop(.34,"#d78a61");sky.addColorStop(.72,"#f6c18a");sky.addColorStop(1,"#ffe2b0");ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon);
+    const sun=ctx.createRadialGradient(W*.72,H*.13,2,W*.72,H*.13,H*.27);sun.addColorStop(0,"rgba(255,244,205,.95)");sun.addColorStop(.18,"rgba(255,207,139,.45)");sun.addColorStop(1,"rgba(255,185,117,0)");ctx.fillStyle=sun;ctx.fillRect(0,0,W,horizon);
+    ctx.save();ctx.globalAlpha=.38;ctx.fillStyle="#75443c";
+    for(let i=0;i<11;i++){const x=i*132-30,base=horizon+8,ht=38+(i%4)*15;ctx.fillRect(x,base-ht,78,ht);ctx.fillRect(x+12,base-ht-14,54,14);ctx.beginPath();ctx.moveTo(x+5,base-ht-14);ctx.lineTo(x+39,base-ht-36);ctx.lineTo(x+73,base-ht-14);ctx.closePath();ctx.fill();}
     ctx.restore();
-    const ceiling=ctx.createLinearGradient(0,horizon-12,0,horizon+8);ceiling.addColorStop(0,"#241b24");ceiling.addColorStop(1,"#5a3b37");ctx.fillStyle=ceiling;ctx.fillRect(0,horizon-10,W,18);
-    const floor=ctx.createLinearGradient(0,horizon,0,H);floor.addColorStop(0,"#392b2b");floor.addColorStop(.18,"#171722");floor.addColorStop(.65,"#10131f");floor.addColorStop(1,"#27212a");ctx.fillStyle=floor;ctx.fillRect(0,horizon,W,H-horizon);
-    ctx.save();ctx.globalAlpha=.55;
-    for(let row=1;row<=22;row++){const y=horizon+(H-horizon)*(row/22)*(row/22);ctx.strokeStyle=row%2?"rgba(236,202,145,.25)":"rgba(255,238,202,.13)";ctx.lineWidth=Math.max(1,(row/22)*2.2);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-    for(let col=-8;col<=8;col++){ctx.strokeStyle="rgba(219,174,103,.22)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2+col*13,horizon);ctx.lineTo(W/2+col*145,H);ctx.stroke();}
+    const ceiling=ctx.createLinearGradient(0,0,0,horizon+8);ceiling.addColorStop(0,"#211820");ceiling.addColorStop(.7,"#49302b");ceiling.addColorStop(1,"#8d5b3e");ctx.fillStyle=ceiling;ctx.fillRect(0,0,W,horizon+8);
+    ctx.fillStyle="rgba(248,204,130,.8)";ctx.fillRect(0,horizon+2,W,3);ctx.fillStyle="rgba(255,239,202,.45)";ctx.fillRect(0,horizon+6,W,1);
+    const chandelierX=W*.5,chandelierY=horizon*.12,chandelierGlow=ctx.createRadialGradient(chandelierX,chandelierY,1,chandelierX,chandelierY,100);chandelierGlow.addColorStop(0,"rgba(255,229,166,.4)");chandelierGlow.addColorStop(1,"rgba(255,210,140,0)");ctx.fillStyle=chandelierGlow;ctx.fillRect(chandelierX-100,0,200,horizon);
+    ctx.strokeStyle="rgba(246,207,139,.7)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(chandelierX,chandelierY-32);ctx.lineTo(chandelierX,chandelierY+4);ctx.moveTo(chandelierX-28,chandelierY-3);ctx.lineTo(chandelierX+28,chandelierY-3);ctx.moveTo(chandelierX-18,chandelierY-3);ctx.lineTo(chandelierX-31,chandelierY+16);ctx.moveTo(chandelierX+18,chandelierY-3);ctx.lineTo(chandelierX+31,chandelierY+16);ctx.stroke();
+    for(const q of [-31,-18,0,18,31]){ctx.fillStyle="#ffe7b2";ctx.beginPath();ctx.arc(chandelierX+q,chandelierY+17,3,0,Math.PI*2);ctx.fill();}
+    const floor=ctx.createLinearGradient(0,horizon,0,H);floor.addColorStop(0,"#574039");floor.addColorStop(.16,"#30242a");floor.addColorStop(.52,"#171720");floor.addColorStop(1,"#090e19");ctx.fillStyle=floor;ctx.fillRect(0,horizon,W,H-horizon);
+    ctx.save();ctx.globalAlpha=.72;
+    for(let row=1;row<=25;row++){const p=row/25,y=horizon+(H-horizon)*p*p;ctx.strokeStyle=row%2?"rgba(244,216,171,.30)":"rgba(255,238,202,.16)";ctx.lineWidth=Math.max(1,p*2.4);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    for(let col=-9;col<=9;col++){ctx.strokeStyle="rgba(209,163,91,.25)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2+col*9,horizon);ctx.lineTo(W/2+col*112,H);ctx.stroke();}
+    for(let k=0;k<7;k++){const y0=horizon+45+k*42;ctx.strokeStyle="rgba(255,224,177,.075)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W*.12,y0);ctx.bezierCurveTo(W*.3,y0-18,W*.42,y0+24,W*.68,y0-7);ctx.stroke();}
+    const reflection=ctx.createLinearGradient(0,horizon,0,H);reflection.addColorStop(0,"rgba(255,215,155,.16)");reflection.addColorStop(.38,"rgba(226,171,105,.055)");reflection.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=reflection;ctx.fillRect(0,horizon,W,H-horizon);
     ctx.restore();
     const zBuffer=new Float32Array(W),maxDepth=Math.max(10,Math.min(34,18+zoom*.16));
     for(let x=0;x<W;x++){
@@ -308,13 +312,18 @@ function mazeGame(area){
       let side=0,hit=0,steps=0;
       while(!hit&&steps++<maxDepth*2){if(sideDistX<sideDistY){sideDistX+=deltaDistX;mapX+=stepX;side=0;}else{sideDistY+=deltaDistY;mapY+=stepY;side=1;}if(mapX<0||mapY<0||mapX>=n||mapY>=n){hit=1;break;}if(map[mapY*n+mapX]===1)hit=1;}
       let dist=side===0?(mapX-posX+(1-stepX)/2)/(rayDirX||.000001):(mapY-posY+(1-stepY)/2)/(rayDirY||.000001);dist=Math.max(.08,Math.abs(dist));zBuffer[x]=dist;
+      let wallU=side===0?posY+dist*rayDirY:posX+dist*rayDirX;wallU-=Math.floor(wallU);if((side===0&&rayDirX>0)||(side===1&&rayDirY<0))wallU=1-wallU;
       const wallH=Math.min(H*2,H*.92/dist),top=horizon-wallH*.52,bottom=horizon+wallH*.48,shade=Math.max(.28,1-dist/(maxDepth*1.35))*(side===1?.84:1);
-      const grad=ctx.createLinearGradient(x,top,x+1,bottom);grad.addColorStop(0,"rgb("+Math.round(255*shade)+","+Math.round(249*shade)+","+Math.round(232*shade)+")");grad.addColorStop(.28,"rgb("+Math.round(232*shade)+","+Math.round(219*shade)+","+Math.round(194*shade)+")");grad.addColorStop(.72,"rgb("+Math.round(194*shade)+","+Math.round(174*shade)+","+Math.round(143*shade)+")");grad.addColorStop(1,"rgb("+Math.round(105*shade)+","+Math.round(76*shade)+","+Math.round(48*shade)+")");
+      const grad=ctx.createLinearGradient(x,top,x+1,bottom);grad.addColorStop(0,"rgb("+Math.round(255*shade)+","+Math.round(250*shade)+","+Math.round(237*shade)+")");grad.addColorStop(.22,"rgb("+Math.round(244*shade)+","+Math.round(231*shade)+","+Math.round(207*shade)+")");grad.addColorStop(.55,"rgb("+Math.round(219*shade)+","+Math.round(201*shade)+","+Math.round(171*shade)+")");grad.addColorStop(.82,"rgb("+Math.round(188*shade)+","+Math.round(161*shade)+","+Math.round(123*shade)+")");grad.addColorStop(1,"rgb("+Math.round(104*shade)+","+Math.round(73*shade)+","+Math.round(45*shade)+")");
       ctx.fillStyle=grad;ctx.fillRect(x,top,1,wallH);
-      const trim=Math.max(1,Math.min(9,wallH*.035));ctx.fillStyle="rgba(255,224,158,"+(.95*shade)+")";ctx.fillRect(x,top+trim,1,Math.max(1,trim*.42));ctx.fillStyle="rgba(150,96,37,"+(.9*shade)+")";ctx.fillRect(x,bottom-trim,1,trim);
-      if((mapX+mapY)%4===0&&dist<9){ctx.fillStyle="rgba(255,246,219,"+(.18*shade)+")";ctx.fillRect(x,top+wallH*.18,1,wallH*.48);}
+      const trim=Math.max(1,Math.min(10,wallH*.035)),pilaster=wallU<.105||wallU>.895,panelEdge=wallU<.16||wallU>.84;
+      if(pilaster){ctx.fillStyle="rgba(255,229,174,"+(.9*shade)+")";ctx.fillRect(x,top,1,wallH);ctx.fillStyle="rgba(163,112,48,"+(.8*shade)+")";ctx.fillRect(x,top+trim,1,wallH-trim*2);}
+      if(panelEdge){ctx.fillStyle="rgba(255,238,198,"+(.75*shade)+")";ctx.fillRect(x,top+wallH*.15,1,wallH*.68);ctx.fillStyle="rgba(165,111,49,"+(.78*shade)+")";ctx.fillRect(x,top+wallH*.17,1,wallH*.64);}
+      ctx.fillStyle="rgba(255,244,211,"+(.9*shade)+")";ctx.fillRect(x,top+trim,1,Math.max(1,trim*.48));ctx.fillStyle="rgba(172,119,48,"+(.95*shade)+")";ctx.fillRect(x,top+trim*2,1,Math.max(1,trim*.22));ctx.fillStyle="rgba(255,228,166,"+(.9*shade)+")";ctx.fillRect(x,bottom-trim,1,trim);
+      const panelTop=top+wallH*.2,panelH=wallH*.58;if(wallU>.19&&wallU<.81){ctx.fillStyle="rgba(255,250,229,"+(.20*shade)+")";ctx.fillRect(x,panelTop,1,panelH);if(wallU>.205&&wallU<.22){ctx.fillStyle="rgba(177,125,58,"+(.62*shade)+")";ctx.fillRect(x,panelTop,1,panelH);}}
+      if(wallH>90&&wallU>.36&&wallU<.64){ctx.fillStyle="rgba(255,240,205,"+(.12*shade)+")";ctx.fillRect(x,top+wallH*.43,1,Math.max(1,wallH*.018));}
     }
-    const reflection=ctx.createRadialGradient(W*.5,H*.77,8,W*.5,H*.77,W*.55);reflection.addColorStop(0,"rgba(232,183,105,.20)");reflection.addColorStop(1,"rgba(232,183,105,0)");ctx.fillStyle=reflection;ctx.fillRect(0,horizon,W,H-horizon);
+    const floorGlow=ctx.createRadialGradient(W*.5,H*.79,4,W*.5,H*.79,W*.58);floorGlow.addColorStop(0,"rgba(247,199,128,.19)");floorGlow.addColorStop(.42,"rgba(222,164,91,.07)");floorGlow.addColorStop(1,"rgba(232,183,105,0)");ctx.fillStyle=floorGlow;ctx.fillRect(0,horizon,W,H-horizon);
     const ex=portal.x+.5-posX,ey=portal.y+.5-posY,forward=ex*dirX+ey*dirY,sideways=ex*(-dirY)+ey*dirX;
     if(forward>.35){const screenX=W/2+(sideways/forward)*(W/(2*fov)),distance=Math.hypot(ex,ey),screenY=horizon+H*.12/forward;
       if(screenX>0&&screenX<W&&distance<maxDepth&&zBuffer[Math.max(0,Math.min(W-1,Math.round(screenX)))]>=forward-.25){
@@ -324,7 +333,7 @@ function mazeGame(area){
         const glow=ctx.createRadialGradient(0,-ph*.42,2,0,-ph*.42,pw*.9);glow.addColorStop(0,"#fff9dc");glow.addColorStop(.35,"#ffd77e");glow.addColorStop(1,"rgba(191,120,34,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(0,-ph*.42,pw*.42,ph*.32,0,0,Math.PI*2);ctx.fill();ctx.restore();
       }
     }
-    const orbX=W*.5,orbY=H*.84,orbR=Math.min(W,H)*.052;ctx.save();ctx.shadowColor="#f4cf83";ctx.shadowBlur=32;
+    const orbX=W*.5,orbY=H*.84,orbR=Math.min(W,H)*.052;ctx.save();ctx.globalAlpha=.45;ctx.fillStyle="#070812";ctx.beginPath();ctx.ellipse(orbX+orbR*.2,orbY+orbR*1.2,orbR*1.25,orbR*.35,-.08,0,Math.PI*2);ctx.fill();ctx.restore();ctx.save();ctx.shadowColor="#f4cf83";ctx.shadowBlur=38;
     const orb=ctx.createRadialGradient(orbX-orbR*.35,orbY-orbR*.42,1,orbX,orbY,orbR*1.2);orb.addColorStop(0,"#fff");orb.addColorStop(.34,"#f7f1df");orb.addColorStop(.7,"#d6b66f");orb.addColorStop(1,"#79572b");ctx.fillStyle=orb;ctx.beginPath();ctx.arc(orbX,orbY,orbR,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle="#fff0bd";ctx.lineWidth=Math.max(2,orbR*.12);ctx.beginPath();ctx.ellipse(orbX,orbY,orbR*.98,orbR*.38,-.48,0,Math.PI*2);ctx.stroke();ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();ctx.arc(orbX-orbR*.3,orbY-orbR*.36,orbR*.17,0,Math.PI*2);ctx.fill();ctx.restore();
     const vignette=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.8);vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(7,8,16,.48)");ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
