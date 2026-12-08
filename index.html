@@ -266,7 +266,7 @@ function mazeGame(area){
     if(!alive||mode==="menu")return;
     const saved=readProgress(mode);let restored=false;
     if(saved&&saved.level===level&&saved.n===n){
-     try{const encoded=localStorage.getItem(SAVE_PREFIX+mode+"_map");const restoredMap=encoded&&decodeMap(encoded,n);if(restoredMap){map=restoredMap;player={x:Math.max(1,Math.min(n-2,Number(saved.x)||1)),y:Math.max(1,Math.min(n-2,Number(saved.y)||1))};moves=Number(saved.moves)||0;won=!!saved.won;facing={x:Number(saved.faceX)||1,y:Number(saved.faceY)||0};if(Math.abs(facing.x)+Math.abs(facing.y)!==1)facing={x:1,y:0};restored=true;}}catch(e){}
+     try{const encoded=localStorage.getItem(SAVE_PREFIX+mode+"_map");const restoredMap=encoded&&decodeMap(encoded,n);if(restoredMap){map=restoredMap;player={x:Math.max(1,Math.min(n-2,Number(saved.x)||1)),y:Math.max(1,Math.min(n-2,Number(saved.y)||1))};moves=Number(saved.moves)||0;won=!!saved.won;facing={x:Number(saved.faceX),y:Number(saved.faceY)};if(!Number.isFinite(facing.x)||!Number.isFinite(facing.y)||Math.abs(facing.x)+Math.abs(facing.y)!==1)facing={x:1,y:0};restored=true;}}catch(e){}
     }
     if(!restored){map=makeMaze(n);player={x:1,y:1};moves=0;won=false;facing=map[1*n+2]===0?{x:1,y:0}:{x:0,y:1};saveMap(mode,map);}
     playerFrom={...player};playerTo={...player};playerMoveAt=performance.now();
