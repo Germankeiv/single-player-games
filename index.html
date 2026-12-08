@@ -291,8 +291,9 @@ function mazeGame(area){
     ctx.save();ctx.globalAlpha=.38;ctx.fillStyle="#75443c";
     for(let i=0;i<11;i++){const x=i*132-30,base=horizon+8,ht=38+(i%4)*15;ctx.fillRect(x,base-ht,78,ht);ctx.fillRect(x+12,base-ht-14,54,14);ctx.beginPath();ctx.moveTo(x+5,base-ht-14);ctx.lineTo(x+39,base-ht-36);ctx.lineTo(x+73,base-ht-14);ctx.closePath();ctx.fill();}
     ctx.restore();
-    const ceiling=ctx.createLinearGradient(0,0,0,horizon+8);ceiling.addColorStop(0,"#211820");ceiling.addColorStop(.7,"#49302b");ceiling.addColorStop(1,"#8d5b3e");ctx.fillStyle=ceiling;ctx.fillRect(0,0,W,horizon+8);
-    ctx.fillStyle="rgba(248,204,130,.8)";ctx.fillRect(0,horizon+2,W,3);ctx.fillStyle="rgba(255,239,202,.45)";ctx.fillRect(0,horizon+6,W,1);
+    // The maze opens into a palace courtyard: retain the sunset sky, frame it with a gilded cornice.
+    const cornice=ctx.createLinearGradient(0,horizon-7,0,horizon+9);cornice.addColorStop(0,"rgba(104,64,48,0)");cornice.addColorStop(.45,"rgba(75,43,34,.88)");cornice.addColorStop(.7,"rgba(246,205,133,.95)");cornice.addColorStop(1,"rgba(114,72,43,.85)");ctx.fillStyle=cornice;ctx.fillRect(0,horizon-7,W,16);
+    ctx.fillStyle="rgba(255,239,202,.62)";ctx.fillRect(0,horizon+7,W,1);
     const chandelierX=W*.5,chandelierY=horizon*.12,chandelierGlow=ctx.createRadialGradient(chandelierX,chandelierY,1,chandelierX,chandelierY,100);chandelierGlow.addColorStop(0,"rgba(255,229,166,.4)");chandelierGlow.addColorStop(1,"rgba(255,210,140,0)");ctx.fillStyle=chandelierGlow;ctx.fillRect(chandelierX-100,0,200,horizon);
     ctx.strokeStyle="rgba(246,207,139,.7)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(chandelierX,chandelierY-32);ctx.lineTo(chandelierX,chandelierY+4);ctx.moveTo(chandelierX-28,chandelierY-3);ctx.lineTo(chandelierX+28,chandelierY-3);ctx.moveTo(chandelierX-18,chandelierY-3);ctx.lineTo(chandelierX-31,chandelierY+16);ctx.moveTo(chandelierX+18,chandelierY-3);ctx.lineTo(chandelierX+31,chandelierY+16);ctx.stroke();
     for(const q of [-31,-18,0,18,31]){ctx.fillStyle="#ffe7b2";ctx.beginPath();ctx.arc(chandelierX+q,chandelierY+17,3,0,Math.PI*2);ctx.fill();}
