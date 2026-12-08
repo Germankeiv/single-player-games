@@ -297,7 +297,6 @@ function mazeGame(area){
        const wall=ctx.createLinearGradient(x,y,x+size,y+size);
        wall.addColorStop(0,"#fffef9");wall.addColorStop(.38,"#dce2e9");wall.addColorStop(.78,"#aeb9c8");wall.addColorStop(1,"#77869a");
        ctx.fillStyle=wall;ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,size-2));
-       if(screenCell>7&&window.GKTextures)GKTextures.rect(ctx,(gx*13+gy*7+37)%200,x+1,y+1,Math.max(1,size-2),Math.max(1,size-2),.27);
        if(screenCell>5){
         ctx.fillStyle="rgba(255,255,255,.82)";ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,screenCell*.075));
         ctx.fillStyle="rgba(115,83,35,.62)";ctx.fillRect(x+1,y+size-Math.max(1,screenCell*.07),Math.max(1,size-2),Math.max(1,screenCell*.07));
@@ -313,7 +312,6 @@ function mazeGame(area){
        const floor=ctx.createLinearGradient(x,y,x+size,y+size);
        floor.addColorStop(0,((gx+gy)&1)?"#17243a":"#1d2c43");floor.addColorStop(.55,"#101b2d");floor.addColorStop(1,"#0a1424");
        ctx.fillStyle=floor;ctx.fillRect(x+1,y+1,Math.max(1,size-2),Math.max(1,size-2));
-       if(screenCell>8&&window.GKTextures)GKTextures.rect(ctx,(gx*11+gy*17+88)%200,x+1,y+1,Math.max(1,size-2),Math.max(1,size-2),.18);
        if(screenCell>12){
         ctx.strokeStyle="rgba(215,178,105,.20)";ctx.lineWidth=Math.max(.5,screenCell*.012);ctx.strokeRect(x+1.5,y+1.5,Math.max(0,size-3),Math.max(0,size-3));
         ctx.strokeStyle="rgba(255,255,255,.075)";ctx.beginPath();ctx.moveTo(x+size*.18,y+size*.72);ctx.lineTo(x+size*.42,y+size*.56);ctx.stroke();
@@ -322,6 +320,7 @@ function mazeGame(area){
      }
     }
    }
+   if(window.GKTextures&&screenCell>4)GKTextures.rect(ctx,128,0,0,c.width,c.height,.10);
    const ex=(portal.x+.5-centerX)*screenCell+c.width/2,ey=(portal.y+.5-centerY)*screenCell+c.height/2;
    if(ex>-screenCell&&ey>-screenCell&&ex<c.width+screenCell&&ey<c.height+screenCell){
     const portalRadius=Math.max(2,screenCell*.39),portalPulse=1+Math.sin(t*.004)*.07;
