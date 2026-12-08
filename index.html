@@ -270,7 +270,7 @@ function mazeGame(area){
     }
     if(!restored){map=makeMaze(n);player={x:1,y:1};moves=0;won=false;facing=map[1*n+2]===0?{x:1,y:0}:{x:0,y:1};saveMap(mode,map);}
     playerFrom={...player};playerTo={...player};playerMoveAt=performance.now();
-    mazeLayer=null;draw(performance.now());
+    mazeLayer=null;miniStamp="";draw(performance.now());
     line.textContent=(isMega?"MEGA MAP "+level+" / 10":"CLASSIC MAZE "+level+" / 56")+" · "+n+"×"+n+" · MOVES: "+moves;
     status.textContent=restored?(won?"This maze was already cleared.":"Progress restored! Your saved position and maze have been loaded."):"Find the gold portal at the opposite corner.";
     saveProgress();
