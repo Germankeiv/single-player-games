@@ -7,7 +7,7 @@
 <title>Music Lounge — Solo Arcade</title>
 <link rel="icon" href="favicon.svg">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f4f7ff;font-family:Inter,system-ui,Segoe UI,sans-serif;background:#071629 url("christmas-winter.svg") center/cover fixed}body:before{content:"";position:fixed;inset:0;background:#061020b8;pointer-events:none}.wrap{position:relative;width:min(1120px,calc(100% - 30px));margin:auto}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff30}.brand{font-weight:1000;letter-spacing:.13em}.nav{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #ffffff35;background:#ffffff12;color:#fff;text-decoration:none;border-radius:12px;padding:10px 13px;font-size:10px;font-weight:950;cursor:pointer}.hero{text-align:center;padding:42px 0 24px}.hero small{color:#8cf5ed;letter-spacing:.28em;font-weight:950}.hero h1{font-size:clamp(40px,8vw,76px);letter-spacing:-.07em;margin:12px 0}.hero p{color:#c6d3ec;line-height:1.7;font-size:13px}.panel{border:1px solid #ffffff35;border-radius:24px;background:linear-gradient(145deg,#152a48ed,#090f20f5);padding:clamp(16px,3vw,28px);box-shadow:0 25px 80px #0009}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}.section-title h2{font-size:17px;margin:0}.hint{color:#aabbd7;font-size:11px;line-height:1.6;margin:10px 0 18px}.search{display:flex;gap:9px;flex-wrap:wrap}.language-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border:1px solid #ffffff28;border-radius:14px;background:#071326b8}.language-filter label{font-size:10px;font-weight:950;letter-spacing:.12em;color:#8cf5ed}.language-filter select{min-width:175px;border:1px solid #ffffff32;border-radius:10px;background:#060d1c;color:#fff;padding:11px 13px;font:inherit}.language-filter span{flex:1;min-width:190px;color:#aabbd7;font-size:10px;line-height:1.5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f4f7ff;font-family:Inter,system-ui,Segoe UI,sans-serif;background:#071629 url("christmas-winter.svg") center/cover fixed}body:before{content:"";position:fixed;inset:0;background:#061020b8;pointer-events:none}.wrap{position:relative;width:min(1120px,calc(100% - 30px));margin:auto}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff30}.brand{font-weight:1000;letter-spacing:.13em}.nav{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #ffffff35;background:#ffffff12;color:#fff;text-decoration:none;border-radius:12px;padding:10px 13px;font-size:10px;font-weight:950;cursor:pointer}.hero{text-align:center;padding:42px 0 24px}.hero small{color:#8cf5ed;letter-spacing:.28em;font-weight:950}.hero h1{font-size:clamp(40px,8vw,76px);letter-spacing:-.07em;margin:12px 0}.hero p{color:#c6d3ec;line-height:1.7;font-size:13px}.panel{border:1px solid #ffffff35;border-radius:24px;background:linear-gradient(145deg,#152a48ed,#090f20f5);padding:clamp(16px,3vw,28px);box-shadow:0 25px 80px #0009}.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}.section-title h2{font-size:17px;margin:0}.hint{color:#aabbd7;font-size:11px;line-height:1.6;margin:10px 0 18px}.search{display:flex;gap:9px;flex-wrap:wrap}.genre-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;width:100%;padding:12px;border:1px solid #ffffff28;border-radius:14px;background:#071326b8}.genre-chip{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08;color:#e8efff;font-size:11px;font-weight:750;cursor:pointer}.genre-chip:has(input:checked){border-color:#7ce9df;background:#1c777b44;color:#fff}.genre-chip input{accent-color:#69e8dc;width:15px;height:15px;flex:0 0 auto}.genre-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;width:100%}.genre-count{color:#aabbd7;font-size:11px}.language-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:12px 14px;border:1px solid #ffffff28;border-radius:14px;background:#071326b8}.language-filter label{font-size:10px;font-weight:950;letter-spacing:.12em;color:#8cf5ed}.language-filter select{min-width:175px;border:1px solid #ffffff32;border-radius:10px;background:#060d1c;color:#fff;padding:11px 13px;font:inherit}.language-filter span{flex:1;min-width:190px;color:#aabbd7;font-size:10px;line-height:1.5}
 .music-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 20px;padding:6px;border:1px solid #ffffff24;border-radius:14px;background:#06102099}.music-tab{flex:1;min-width:100px;border:1px solid #ffffff24;border-radius:10px;padding:12px 10px;background:#ffffff0a;color:#c6d3ec;font-size:11px;font-weight:950;cursor:pointer}.music-tab.active{background:linear-gradient(100deg,#167d86,#6043a0);border-color:#83e8e2;color:#fff}.tab-panel[hidden]{display:none}.tab-panel select{flex:1;min-width:190px;border:1px solid #ffffff32;border-radius:11px;background:#060d1c;color:#fff;padding:14px;font:inherit}.music-tabs+.tab-panel{margin-top:0}.search input{flex:1;min-width:180px;border:1px solid #ffffff32;border-radius:11px;background:#060d1c;color:#fff;padding:14px;font:inherit;outline:none}.search input:focus{border-color:#8df6ee;box-shadow:0 0 0 3px #39d8d022}.search button,.primary{border:0;border-radius:11px;background:linear-gradient(100deg,#20a9ad,#8759d5);color:white;padding:12px 18px;font-weight:950;cursor:pointer}.search button:disabled{opacity:.6;cursor:wait}.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-top:18px}.track{min-width:0;border:1px solid #ffffff20;border-radius:15px;background:#071326d9;padding:11px;display:flex;flex-direction:column;gap:9px;transition:transform .16s,border-color .16s}.track:hover{transform:translateY(-2px);border-color:#79e9e2aa}.track img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#17243b}.track .name{font-size:13px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}.track .artist{font-size:11px;color:#b9c9e2;overflow-wrap:anywhere}.track .meta{font-size:10px;color:#91a8c8}.track-actions{display:flex;gap:7px;margin-top:auto}.track-actions button{flex:1;border:1px solid #ffffff30;background:#ffffff10;color:#fff;border-radius:9px;padding:9px 7px;font-size:10px;font-weight:900;cursor:pointer}.track-actions button:first-child{background:linear-gradient(100deg,#167d86,#6043a0);border:0}.track-actions button:disabled{opacity:.5;cursor:wait}.player-panel{margin-top:24px;border:1px solid #71e8e155;border-radius:18px;background:linear-gradient(135deg,#081522f2,#12102af2);padding:16px;display:grid;grid-template-columns:84px 1fr;gap:15px;align-items:center}.player-panel img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:#1b2a42}.now-label{font-size:9px;color:#8cf5ed;font-weight:950;letter-spacing:.2em}.now-title{font-size:16px;font-weight:950;margin:5px 0}.now-artist{font-size:11px;color:#b9c9e2}.audio-wrap{grid-column:1/-1}.audio-wrap audio{width:100%;height:42px}.player-empty{grid-column:1/-1;text-align:center;padding:15px;color:#bdcce5}.status{min-height:22px;color:#aabbd7;font-size:11px;margin-top:12px}.source-note{font-size:10px;color:#aabbd7;line-height:1.6;margin-top:14px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ads{display:none;margin-top:18px;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ads.show{display:grid}.ad{border:1px solid #ffd47788;border-radius:16px;padding:16px;background:linear-gradient(135deg,#32224c,#102d46);box-shadow:0 12px 35px #0007}.ad small{color:#ffdb86;font-weight:950;letter-spacing:.18em}.ad h3{margin:8px 0}.ad p{font-size:11px;color:#c6d3e9;line-height:1.5}.ad a{display:inline-block;color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:9px;padding:9px 12px;font-size:10px;font-weight:950}.foot{text-align:center;color:#a9b7d0;font-size:10px;padding:25px 0 35px}.empty{text-align:center;padding:28px;color:#aebed8;border:1px dashed #ffffff30;border-radius:14px;grid-column:1/-1}.queue-line{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#b9c9e2;font-size:11px;margin-top:9px}@media(max-width:650px){.top{align-items:flex-start;padding:13px 0;flex-direction:column}.ads.show{grid-template-columns:1fr}.player-panel{grid-template-columns:64px 1fr}.player-panel img{width:64px;height:64px}}
 </style>
 <style id="christmas-music-lounge-background">
@@ -66,8 +66,8 @@ html[data-embed="1"] .queue-line{font-size:10px}
 </section>
 <section class="tab-panel" id="panel-genre" hidden>
 <div class="section-title"><h2>🎧 BUILD A GENRE MIX</h2><span class="btn">50 RANDOM TRACKS</span></div>
-<p class="hint">Choose a genre to build a shuffled playlist of up to 50 tracks from Audius's genre-specific weekly trending catalog.</p>
-<div class="search"><select id="genreSelect" aria-label="Choose a music genre"><option>Electronic</option><option>Hip-Hop/Rap</option><option>Pop</option><option>Rock</option><option>R&amp;B/Soul</option><option>Alternative</option><option>Classical</option><option>Country</option><option>Dancehall</option><option>Jazz</option><option>Latin</option><option>Metal</option><option>Reggae</option><option>Folk</option><option>World</option><option>House</option><option>Techno</option><option>Dubstep</option><option>Trance</option><option>Drum &amp; Bass</option></select><button id="genreGenerate" type="button">GENERATE 50-SONG MIX</button></div>
+<p class="hint">Choose as many genres as you like. The mixer combines their weekly trending catalogs, removes duplicate tracks, and shuffles up to 50 songs into one playlist.</p>
+<div class="genre-grid" id="genreChoices" aria-label="Choose one or more music genres"><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Electronic" checked> Electronic</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Hip-Hop/Rap"> Hip-Hop/Rap</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Pop"> Pop</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Rock"> Rock</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="R&amp;B/Soul"> R&amp;B/Soul</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Alternative"> Alternative</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Classical"> Classical</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Country"> Country</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Dancehall"> Dancehall</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Jazz"> Jazz</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Latin"> Latin</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Metal"> Metal</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Reggae"> Reggae</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Folk"> Folk</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="World"> World</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="House"> House</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Techno"> Techno</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Dubstep"> Dubstep</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Trance"> Trance</label><label class="genre-chip"><input type="checkbox" name="musicGenre" value="Drum &amp; Bass"> Drum &amp; Bass</label></div><div class="genre-actions"><span class="genre-count" id="genreCount" aria-live="polite">1 genre selected</span><button class="btn" id="genreClear" type="button">CLEAR SELECTION</button><button id="genreGenerate" type="button">GENERATE 50-SONG MIX</button></div>
 </section>
 <div class="status" id="status" role="status" aria-live="polite">Ready to search. Try an artist, song title, or genre.</div>
 <div class="results" id="results"><div class="empty">Your search results will appear here.</div></div>
@@ -160,6 +160,19 @@ async function fetchTimed(url,options={},ms=12000){
  try{return await fetch(url,{...options,signal:controller.signal})}
  finally{clearTimeout(timer)}
 }
+async function fetchAudiusJson(path,ms=12000){
+ const failures=[];
+ for(const base of [API,FALLBACK_API]){
+  try{
+   const response=await fetchTimed(base+path,{headers:{Accept:"application/json"}},ms);
+   if(!response.ok)throw Error("HTTP "+response.status);
+   const payload=await response.json();
+   if(payload?.error)throw Error(String(payload.error));
+   return payload;
+  }catch(error){failures.push(base.replace("https://","")+": "+(error?.name==="AbortError"?"timed out":error?.message||"request failed"));}
+ }
+ throw Error("Audius is unavailable on both music servers ("+failures.join("; ")+"). Please try again shortly.");
+}
 async function playTrack(t){
  if(!t?.id){status.textContent="This track is missing a playable ID.";return}
  if(activeTrack&&!currentTrackCounted)completed();
@@ -203,10 +216,8 @@ function allowedLicense(u){
 }
 function licenseName(u){const s=String(u||"").toLowerCase();return s.includes("publicdomain")||s.includes("/zero/")?"Public domain / CC0":s.includes("by-sa")?"CC BY-SA":"CC BY"}
 async function searchAudius(q){
- const u=API+"/tracks/search?query="+encodeURIComponent(q)+"&limit=50&offset=0&sort_method=relevant&app_name="+encodeURIComponent(APP_NAME);
- const r=await fetchTimed(u,{headers:{Accept:"application/json"}},10000);
- if(!r.ok)throw Error("Audius search returned HTTP "+r.status);
- const p=await r.json();
+ const query="query="+encodeURIComponent(q)+"&limit=50&offset=0&sort_method=relevant&app_name="+encodeURIComponent(APP_NAME);
+ const p=await fetchAudiusJson("/tracks/search?"+query,10000);
  return (Array.isArray(p.data)?p.data:[]).filter(t=>t.is_streamable!==false).map(t=>({...t,artwork:artwork(t),source:"Audius",artist:t.user?.name||t.artist_name||"Unknown artist"}))
 }
 async function searchArchive(q){
@@ -246,9 +257,7 @@ function shuffleTracks(items){
 async function getTrendingTracks(genre=""){
  const params=new URLSearchParams({time:"week",limit:"100",app_name:APP_NAME});
  if(genre)params.set("genre",genre);
- const r=await fetchTimed(API+"/tracks/trending?"+params.toString(),{headers:{Accept:"application/json"}},12000);
- if(!r.ok)throw Error("Audius radio request returned HTTP "+r.status);
- const p=await r.json();
+ const p=await fetchAudiusJson("/tracks/trending?"+params.toString(),12000);
  return (Array.isArray(p.data)?p.data:[]).filter(t=>t.is_streamable!==false).map(t=>({...t,artwork:artwork(t),source:"Audius",artist:t.user?.name||t.artist_name||"Unknown artist"}))
 }
 async function refillRadio(autoPlay=true){
@@ -272,17 +281,21 @@ async function startRadio(){
 function stopRadio(){
  radioActive=false;queue=[];updateQueue();audio.pause();$("radioStop").hidden=true;status.textContent="Random Radio stopped."
 }
+function selectedGenres(){return Array.from(document.querySelectorAll('input[name="musicGenre"]:checked')).map(input=>input.value)}
+function updateGenreCount(){const count=selectedGenres().length;$("genreCount").textContent=count+" genre"+(count===1?"":"s")+" selected"}
 async function generateGenreMix(){
- const genre=$("genreSelect").value,b=$("genreGenerate");b.disabled=true;b.textContent="BUILDING MIX…";
+ const genres=selectedGenres(),b=$("genreGenerate");if(!genres.length){status.textContent="Choose at least one genre before generating your mix.";return}b.disabled=true;b.textContent="BUILDING MIX…";
  try{
-  const allPicks=shuffleTracks(await getTrendingTracks(genre));
-  const picks=filterLanguage(allPicks).slice(0,50);
-  if(!picks.length)throw Error("No tracks matched the selected language for this genre. Try another language or choose Any language.");
-  radioActive=false;$("radioStop").hidden=true;genreTracks=allPicks;queue=picks.slice(1);updateQueue();
-  renderTracks(picks);
-  status.textContent="Generated a random "+picks.length+"-track "+genre+" mix. Playing the first track now.";
+  const collected=[],failures=[];let cursor=0;
+  async function worker(){while(cursor<genres.length){const genre=genres[cursor++];try{const tracks=await getTrendingTracks(genre);tracks.forEach(track=>collected.push({...track,mixGenre:genre}));}catch(error){failures.push(genre+": "+(error.message||"unavailable"));}}}
+  await Promise.all(Array.from({length:Math.min(4,genres.length)},worker));
+  const unique=new Map();collected.forEach(track=>{if(track.id&&!unique.has(String(track.id)))unique.set(String(track.id),track)});
+  const allPicks=shuffleTracks(Array.from(unique.values())),picks=filterLanguage(allPicks).slice(0,50);
+  if(!picks.length)throw Error(failures.length?"Could not load selected genres: "+failures.join("; "):"No tracks matched the selected languages and genres. Try another language or genre.");
+  radioActive=false;$("radioStop").hidden=true;genreTracks=allPicks;queue=picks.slice(1);updateQueue();renderTracks(picks);
+  status.textContent="Generated a shuffled "+picks.length+"-track mix from "+genres.join(", ")+(failures.length?" (some genres could not load: "+failures.join("; ")+")":"")+". Playing the first track now.";
   await playTrack(picks[0]);
- }catch(e){status.textContent="Could not build that genre mix: "+(e.message||"Please try another genre.")}
+ }catch(e){status.textContent="Could not build that genre mix: "+(e.message||"Please try again.")}
  finally{b.disabled=false;b.textContent="GENERATE 50-SONG MIX"}
 }
 async function searchTracks(q){
@@ -346,6 +359,8 @@ document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener(
  $("radioStart").addEventListener("click",startRadio);
  $("radioStop").addEventListener("click",stopRadio);
  $("genreGenerate").addEventListener("click",generateGenreMix);
+ $("genreClear").addEventListener("click",()=>{document.querySelectorAll('input[name="musicGenre"]').forEach(input=>input.checked=false);updateGenreCount()});
+ document.querySelectorAll('input[name="musicGenre"]').forEach(input=>input.addEventListener("change",updateGenreCount));updateGenreCount();
  $("languageSelect").addEventListener("change",()=>{
   queue=filterLanguage(queue);updateQueue();
   if(activeTab==="search")renderTracks(filterLanguage(lastSearchResults));
