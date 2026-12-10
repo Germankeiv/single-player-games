@@ -358,7 +358,7 @@ audio.addEventListener("error",()=>{
  }
 });
 audio.addEventListener("ended",()=>{
- completed();
+
  if(queue.length){const t=queue.shift();updateQueue();playTrack(t);return}
  if(radioActive)refillRadio(true).catch(e=>{radioActive=false;$("radioStop").hidden=true;status.textContent="Radio paused: "+(e.message||"Unable to load more tracks.")})
  });
