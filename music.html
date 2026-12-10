@@ -57,7 +57,7 @@ html[data-embed="1"] .queue-line{font-size:10px}
 <section class="tab-panel" id="panel-search">
 <div class="section-title"><h2>♫ DISCOVER MUSIC</h2><span class="btn">7 SEARCH SOURCES</span></div>
 <form class="search" id="searchForm"><input id="searchQuery" placeholder="Search songs, artists, or genres…" maxlength="160" autocomplete="off" required><button id="searchButton" type="submit">SEARCH MUSIC</button></form>
-<p class="hint">Search Audius, Internet Archive, Openverse, Wikimedia Commons, ccMixter, Mixcloud shows, and live radio stations. Mixcloud and station results play in embedded official players; open-catalog tracks use the built-in player.</p>
+<p class="hint">Search Audius, Internet Archive, Openverse, Wikimedia Commons, ccMixter, Mixcloud, Online Radios, Radio Browser and SomaFM. Mixcloud and station results play in embedded official players; open-catalog tracks use the built-in player.</p>
 </section>
 <section class="tab-panel" id="panel-radio" hidden>
 <div class="section-title"><h2>📻 RANDOM RADIO</h2><span class="btn">NONSTOP RANDOM MIX</span></div>
@@ -66,8 +66,8 @@ html[data-embed="1"] .queue-line{font-size:10px}
 <form class="search" id="stationSearchForm" style="margin-top:14px"><input id="stationSearchQuery" placeholder="Find live radio stations by name or genre…" maxlength="80" autocomplete="off" required><button id="stationSearchButton" type="submit">FIND STATIONS</button></form>
 <div class="hint">Station directory: <a href="https://www.onlineradios.app/" target="_blank" rel="noopener">Online Radios</a>. Station audio remains hosted by each broadcaster and may be unavailable in some regions.</div>
 <div class="section-title" style="margin-top:22px"><h2>▶ PLAY A MUSIC PLAYER LINK</h2><span class="btn">EMBEDDED PLAYBACK</span></div>
-<form class="search" id="externalPlayerForm"><input id="externalPlayerUrl" placeholder="Paste a public SoundCloud or YouTube music link…" maxlength="500" autocomplete="url" required><button id="externalPlayerButton" type="submit">PLAY LINK HERE</button></form>
-<p class="hint">SoundCloud and YouTube links open in their official embedded players inside this lounge. Only public links that allow embedding will work.</p>
+<form class="search" id="externalPlayerForm"><input id="externalPlayerUrl" placeholder="Paste a Spotify, Apple Music, SoundCloud, YouTube, Deezer, Tidal, Audiomack or Bandcamp link…" maxlength="500" autocomplete="url" required><button id="externalPlayerButton" type="submit">PLAY LINK HERE</button></form>
+<p class="hint">Spotify, Apple Music, SoundCloud, YouTube, Deezer, Tidal, Audiomack and Bandcamp links can use their official embedded players. Availability, previews, sign-in and embedding permissions depend on each service and track.</p>
 </section>
 <section class="tab-panel" id="panel-genre" hidden>
 <div class="section-title"><h2>🎧 BUILD A GENRE MIX</h2><span class="btn">50 RANDOM TRACKS</span></div>
@@ -99,7 +99,7 @@ html[data-embed="1"] .queue-line{font-size:10px}
  </div>
 </section>
 
-<div class="source-note">Music plays from Audius, Internet Archive, Openverse, Wikimedia Commons and ccMixter in the built-in player, with Mixcloud shows and Online Radios station players embedded directly in the lounge. Public SoundCloud and YouTube links can also be opened in their official embedded players. Availability and embedding permissions vary by item and region; no audio is rehosted. No GermanKeiv promotional audio or ad breaks are inserted.</div>
+<div class="source-note">Music plays from Audius, Internet Archive, Openverse, Wikimedia Commons and ccMixter in the built-in player; Mixcloud has an embedded player; Online Radios, Radio Browser and SomaFM add live radio streams. Public Spotify, Apple Music, SoundCloud, YouTube, Deezer, Tidal, Audiomack and Bandcamp embed links can also use official players. Availability and embedding permissions vary by item and region; no audio is rehosted. No GermanKeiv promotional audio or ad breaks are inserted.</div>
 </main><footer class="foot">Music Lounge · Powered by free music catalogs · <a href="music-credits.html" style="color:#cceaff">MUSIC TERMS & CREDITS</a> · <a href="mailto:germankeiv@gmail.com" style="color:#cceaff">SUPPORT</a></footer></div>
 <script>(()=> {
 const embedMode=new URLSearchParams(location.search).get("embed")==="1";if(embedMode)document.documentElement.dataset.embed="1";
@@ -185,6 +185,26 @@ async function searchOnlineRadios(q){
   id:"station:"+x.id,title:x.name||"Live radio station",artist:x.country||"Internet radio",source:"Online Radios",embedUrl:x.embed_url,
   artwork:x.logo_url||"",genre:Array.isArray(x.tags)?x.tags.join(", "):"Live radio",externalUrl:x.website||x.station_url
  }));
+}
+async function searchRadioBrowser(q){
+ const params=new URLSearchParams({name:q,limit:"25",hidebroken:"true",order:"clickcount",reverse:"true"});
+ const response=await fetchTimed("https://de1.api.radio-browser.info/json/stations/search?"+params.toString(),{headers:{Accept:"application/json"}},12000);
+ if(!response.ok)throw Error("Radio Browser returned HTTP "+response.status);
+ const data=await response.json();
+ return (Array.isArray(data)?data:[]).filter(x=>x.url_resolved&&/^https?:\/\//i.test(x.url_resolved)).map(x=>({
+  id:"rb:"+x.stationuuid,title:x.name||"Internet radio",artist:x.country||"Radio Browser station",source:"Radio Browser",
+  streamUrl:x.url_resolved,artwork:x.favicon||"",genre:x.tags||"Radio",externalUrl:x.homepage||""
+ }));
+}
+async function searchSomaFM(q){
+ const response=await fetchTimed("https://somafm.com/channels.json",{headers:{Accept:"application/json"}},12000);
+ if(!response.ok)throw Error("SomaFM returned HTTP "+response.status);
+ const payload=await response.json(),needle=q.toLowerCase();
+ return (Array.isArray(payload.channels)?payload.channels:[]).filter(x=>(String(x.title||"")+" "+String(x.genre||"")+" "+String(x.description||"")).toLowerCase().includes(needle))
+ .map(x=>{
+  const pl=(x.playlists||[]).find(p=>/\.mp3(?:$|\?)/i.test(p.url||""))||(x.playlists||[]).find(p=>p.url);
+  return pl?{id:"somafm:"+x.id,title:x.title||"SomaFM station",artist:"SomaFM",source:"SomaFM",streamUrl:pl.url,artwork:x.image||"",genre:x.genre||"Internet radio",externalUrl:"https://somafm.com/"+x.id+"/"}:null;
+ }).filter(Boolean);
 }
 function soundCloudWidget(url){
  const u=new URL(url);
@@ -387,7 +407,7 @@ async function searchTracks(q){
  status.textContent="Searching Audius, Internet Archive, Openverse, Wikimedia Commons and ccMixter…";
  results.innerHTML='<div class="empty">Searching music catalogs…</div>';
  let sourceCounts={},errors=[],collected=[];
- const tasks=[["Audius",()=>searchAudius(q)],["Internet Archive",()=>searchArchive(q)],["Openverse / Wikimedia / ccMixter",()=>searchNewCatalogs(q)],["Mixcloud shows",()=>searchMixcloud(q)],["Online radio stations",()=>searchOnlineRadios(q)]];
+ const tasks=[["Audius",()=>searchAudius(q)],["Internet Archive",()=>searchArchive(q)],["Openverse / Wikimedia / ccMixter",()=>searchNewCatalogs(q)],["Mixcloud shows",()=>searchMixcloud(q)],["Online radio stations",()=>searchOnlineRadios(q)],["Radio Browser stations",()=>searchRadioBrowser(q)],["SomaFM stations",()=>searchSomaFM(q)]];
  await Promise.all(tasks.map(async([name,fn])=>{
   try{
    const value=await fn();if(token!==searchToken)return;
@@ -450,10 +470,39 @@ document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener(
 });
 $("externalPlayerForm").addEventListener("submit",e=>{
  e.preventDefault();const raw=$("externalPlayerUrl").value.trim();
- try{const u=new URL(raw),host=u.hostname.toLowerCase();
-  if(host.includes("soundcloud.com")){const widget=soundCloudWidget(raw);playEmbedded(widget,"SoundCloud player","Public SoundCloud track or playlist","SoundCloud")}
-  else if(host==="youtu.be"||host.endsWith("youtube.com")){const widget=youtubeWidget(raw);playEmbedded(widget,"YouTube music player","Public YouTube video","YouTube")}
-  else throw Error("Use a public SoundCloud or YouTube music URL.");
+ try{
+  const u=new URL(raw),host=u.hostname.toLowerCase(),path=u.pathname.replace(/\/$/,"");
+  let widget="",source="Music service",title="Embedded music player";
+  if(["soundcloud.com","www.soundcloud.com","on.soundcloud.com"].includes(host)){widget=soundCloudWidget(raw);source="SoundCloud";title="SoundCloud player"}
+  else if(host==="youtu.be"||["youtube.com","www.youtube.com","music.youtube.com","m.youtube.com"].includes(host)){widget=youtubeWidget(raw);source="YouTube";title="YouTube music player"}
+  else if(["open.spotify.com","www.open.spotify.com"].includes(host)){
+   const match=path.match(/^\/(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]+)$/);
+   if(!match)throw Error("Paste a public Spotify track, album, playlist or artist link.");
+   widget="https://open.spotify.com/embed/"+match[1]+"/"+match[2]+"?utm_source=generator";source="Spotify";title="Spotify player";
+  }
+  else if(["music.apple.com","www.music.apple.com"].includes(host)){
+   if(!/^\/[a-z]{2}\/(?:album|playlist|song)\//i.test(path))throw Error("Paste an Apple Music song, album or playlist link.");
+   widget="https://embed.music.apple.com"+path+u.search;source="Apple Music";title="Apple Music player";
+  }
+  else if(["deezer.com","www.deezer.com"].includes(host)){
+   const match=path.match(/^\/(?:[a-z]{2}\/)?(track|album|playlist)\/(\d+)/);
+   if(!match)throw Error("Paste a public Deezer track, album or playlist link.");
+   widget="https://widget.deezer.com/widget/dark/"+match[1]+"/"+match[2];source="Deezer";title="Deezer player";
+  }
+  else if(host==="tidal.com"||host==="www.tidal.com"){
+   const match=path.match(/^\/(?:browse\/)?(track|album|playlist)\/([A-Za-z0-9-]+)/);
+   if(!match)throw Error("Paste a public Tidal track, album or playlist link.");
+   widget="https://embed.tidal.com/"+(match[1]==="track"?"tracks":match[1]==="album"?"albums":"playlists")+"/"+match[2];source="Tidal";title="Tidal player";
+  }
+  else if(host==="audiomack.com"||host==="www.audiomack.com"){
+   const match=path.match(/^\/([^/]+)\/(song|album|playlist)\/([^/]+)/);
+   if(!match)throw Error("Paste a public Audiomack song, album or playlist link.");
+   widget="https://audiomack.com/embed/"+(match[2]==="song"?"song":match[2])+"/"+match[1]+"/"+match[3];source="Audiomack";title="Audiomack player";
+  }
+  else if(host==="bandcamp.com"&&path.startsWith("/EmbeddedPlayer/")){widget=u.href;source="Bandcamp";title="Bandcamp player"}
+  else if(host.endsWith(".bandcamp.com"))throw Error("For Bandcamp, open Share / Embed and paste the EmbeddedPlayer URL from the embed code.");
+  else throw Error("Supported links: Spotify, Apple Music, SoundCloud, YouTube, Deezer, Tidal, Audiomack and Bandcamp embed URLs.");
+  playEmbedded(widget,title,"Official embedded content",source);
  }catch(error){status.textContent=error.message||"That music link could not be embedded."}
 });
 $("radioStart").addEventListener("click",startRadio);
