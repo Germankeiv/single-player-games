@@ -98,7 +98,7 @@ const artwork=t=>{
 };
 const duration=t=>{const n=Number(t.duration)||0;return n?Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):""};
 const placeholder="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
-const languageNames={en:["english","en"],es:["spanish","español","es"],de:["german","deutsch","de"],fr:["french","français","fr"],pt:["portuguese","português","pt"],it:["italian","italiano","it"],ja:["japanese","日本語","ja"],ko:["korean","한국어","ko"],zh:["chinese","中文","zh"],hi:["hindi","हिन्दी","hi"],ar:["arabic","العربية","ar"],ru:["russian","русский","ru"],nl:["dutch","nederlands","nl"],sv:["swedish","svenska","sv"],pl:["polish","polski","pl"]};
+const languageNames={en:["english","eng","en"],es:["spanish","español","spa","es"],de:["german","deutsch","deu","ger","de"],fr:["french","français","fra","fre","fr"],pt:["portuguese","português","por","pt"],it:["italian","italiano","ita","it"],ja:["japanese","日本語","jpn","ja"],ko:["korean","한국어","kor","ko"],zh:["chinese","中文","zho","chi","zh"],hi:["hindi","हिन्दी","hin","hi"],ar:["arabic","العربية","ara","ar"],ru:["russian","русский","rus","ru"],nl:["dutch","nederlands","nld","dut","nl"],sv:["swedish","svenska","swe","sv"],pl:["polish","polski","pol","pl"]};
 function selectedLanguage(){return $("languageSelect")?.value||"en"}
 function trackLanguage(t){
  const values=[t?.language,t?.language_code,t?.metadata?.language,t?.user?.language,t?.tags,t?.tag_list].flat(Infinity).filter(Boolean);
@@ -369,7 +369,10 @@ document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener(
   const activeList=activeTab==="radio"?radioTracks:activeTab==="genre"?genreTracks:[];
   const visibleList=filterLanguage(activeList);
   const currentIndex=visibleList.findIndex(t=>String(t.id)===String(activeTrack?.id));
-  queue=activeTab==="radio"||activeTab==="genre"?visibleList.slice(currentIndex>=0?currentIndex+1:0):[];
+  if(activeTab==="radio"||activeTab==="genre"){
+   queue=visibleList.slice(currentIndex>=0?currentIndex+1:0);
+   updateQueue();
+  }
   if(activeTrack&&selectedLanguage()!=="any"&&trackLanguage(activeTrack)!==selectedLanguage()){audio.pause();status.textContent="The current track does not match the selected language. Choose a matching track to continue."}
   if(selectedLanguage()!=="any"&&!trackLanguage(activeTrack||{}))status.textContent="Language filter is on. Tracks without language metadata are excluded.";
  });
